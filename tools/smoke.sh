@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 模拟器冒烟测试：装上、每个页面都打开截图、识别一张课表、确认没有闪退。
 set -u
-P=com.liubai.guard
+P=${PKG:-com.liubai.guard}
 mkdir -p shots
 fail=0
 anr() { adb shell dumpsys window 2>/dev/null | grep -qi "not responding"; }

@@ -17,6 +17,11 @@ android {
         buildConfigField("boolean", "PLAY", "false")
         // 预览版（非 main 分支的 CI 构建传 -Ppreview）：完全关掉应用内更新，不查、不提示、不下载正式版
         buildConfigField("boolean", "PREVIEW", if (project.hasProperty("preview")) "true" else "false")
+        // 预览版换包名 com.liubai.guard.preview，与正式版并存安装、互不覆盖；桌面名也改成「留白·预览」以区分
+        if (project.hasProperty("preview")) {
+            applicationIdSuffix = ".preview"
+            resValue("string", "app_name", "留白·预览")
+        }
     }
     flavorDimensions += "ch"
     productFlavors {

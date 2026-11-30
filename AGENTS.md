@@ -8,6 +8,7 @@
 - **只有用户明确说"上线 / 直接上 / 测试通过"才合入 main。** 不要自行合并。
 - 预览包关闭应用内自动更新，锁定在该版本；正式版更新器保持开启。用户确认预览通过后再合入 main。
   - 做法：`build.yml` 的 build job 在非 main 分支给 gradle 传 `-Ppreview`（env `PV`），`app/build.gradle.kts` 据此设 `BuildConfig.PREVIEW=true`；`Updater.enabled()` = `!PLAY && !PREVIEW`，`latest()`/`download()`/`install()`、启动时的 `UpdatePrompt`、「关于」页检查都先看它，预览版「关于」页显示「预览版，不检查更新」。构建后会 grep `BuildConfig.java` 核对开关，单测 `TourAndUpdaterTest` 也测。
+  - 预览包换包名：`-Ppreview` 时 `applicationIdSuffix = ".preview"`，包名 `com.liubai.guard.preview`，桌面名「留白·预览」，与正式版并存安装、互不覆盖（数据也分开，预览版要重新授权、重新设置）。冒烟测试用 `PKG` 环境变量决定包名（`build.yml` 的 emulator job 按分支传）。
   - preview job 发的 tag 是 `preview-<分支名去掉 -redo>-<run_number>`。
 - 只文档改动推 main 时提交信息加 `[skip ci]`，避免多发一个版本。
 

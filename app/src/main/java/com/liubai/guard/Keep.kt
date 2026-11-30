@@ -16,7 +16,7 @@ import android.provider.Settings
  *  - 开机、更新、打开应用、小部件刷新、每 15 分钟的闹钟，都会检查一次。
  */
 object Keep {
-    const val ADB = "adb shell pm grant com.liubai.guard android.permission.WRITE_SECURE_SETTINGS"
+    const val ADB = "adb shell pm grant ${BuildConfig.APPLICATION_ID} android.permission.WRITE_SECURE_SETTINGS"
 
     fun canHeal(c: Context) = c.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
 
