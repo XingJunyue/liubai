@@ -11,7 +11,7 @@ shot() {
   if anr; then echo "ANR dialog before $1, closing"; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1; sleep 2; fi
   adb exec-out screencap -p > "shots/$1.png"
 }
-go() { adb shell am start -n $P/.MainActivity --es open "$@" > /dev/null; }
+go() { adb shell am start -n $P/com.liubai.guard.MainActivity --es open "$@" > /dev/null; }
 # 按屏幕上的文字点（uiautomator 找控件位置），找不到就什么也不做
 tapText() {
   adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
@@ -33,13 +33,13 @@ adb shell input keyevent KEYCODE_WAKEUP
 adb logcat -c
 adb install -r -g out/test-debug.apk || { echo "INSTALL FAILED"; exit 1; }
 adb shell appops set $P GET_USAGE_STATS allow
-adb shell am start -n $P/.MainActivity --ez seed true; sleep 6
+adb shell am start -n $P/com.liubai.guard.MainActivity --ez seed true; sleep 6
 # 中文截图要用中文界面（模拟器系统语言是英文）
-adb shell am start -n $P/.MainActivity --es setlang zh; sleep 8
-adb shell am start -n $P/.MainActivity; shot 01-home 6
+adb shell am start -n $P/com.liubai.guard.MainActivity --es setlang zh; sleep 8
+adb shell am start -n $P/com.liubai.guard.MainActivity; shot 01-home 6
 
 for s in focus time:0 time:1 time:2 weekly groups widget look settings about guide; do
-  adb shell am start -n $P/.MainActivity --es open "$s"
+  adb shell am start -n $P/com.liubai.guard.MainActivity --es open "$s"
   shot "02-${s/:/-}" 4
   case "$s" in focus|time:*|weekly|settings) adb shell input swipe 540 1900 540 500 400; shot "02-${s/:/-}-b" 2;; esac
 done
@@ -59,9 +59,9 @@ go table:7; shot 07-secs 3
 go table:8; shot 07-import-menu 3
 go table:1; shot 07-import-list 3
 go table:0; sleep 1
-adb shell am start -n $P/.MainActivity --es open table:6 --es jwkind qz --es jwurl file:///android_asset/jwtest.html > /dev/null; shot 07-web 8
+adb shell am start -n $P/com.liubai.guard.MainActivity --es open table:6 --es jwkind qz --es jwurl file:///android_asset/jwtest.html > /dev/null; shot 07-web 8
 go table:0; sleep 1
-adb shell am start -n $P/.MainActivity --es open table:6 --es jwkind qz --es jwurl file:///android_asset/jwtest.html --ez jwauto true > /dev/null; shot 07-web-preview 10
+adb shell am start -n $P/com.liubai.guard.MainActivity --es open table:6 --es jwkind qz --es jwurl file:///android_asset/jwtest.html --ez jwauto true > /dev/null; shot 07-web-preview 10
 adb logcat -d | grep -i "chromium\|LiubaiJw" | tail -20 > shots/web-log.txt
 # 树维 eams：首页是没有菜单的空架子，「导入课表」自己请求课表接口（本机假服务器 + 手写样例页面，不是真实学校）
 python3 tools/fake_eams.py 8765 2> shots/fake-eams.log &
@@ -69,10 +69,10 @@ FE=$!
 sleep 1
 adb reverse tcp:8765 tcp:8765
 go table:0; sleep 1
-adb shell am start -n $P/.MainActivity --es open table:6 --es jwkind eams --es jwurl http://127.0.0.1:8765/eams/home.action > /dev/null; shot 07-eams-home 8
+adb shell am start -n $P/com.liubai.guard.MainActivity --es open table:6 --es jwkind eams --es jwurl http://127.0.0.1:8765/eams/home.action > /dev/null; shot 07-eams-home 8
 go table:0; sleep 1
 adb logcat -c
-adb shell am start -n $P/.MainActivity --es open table:6 --es jwkind eams --es jwurl http://127.0.0.1:8765/eams/home.action --ez jwauto true > /dev/null
+adb shell am start -n $P/com.liubai.guard.MainActivity --es open table:6 --es jwkind eams --es jwurl http://127.0.0.1:8765/eams/home.action --ez jwauto true > /dev/null
 for i in $(seq 1 20); do sleep 2; adb logcat -d -s LiubaiTest | grep -q "JW " && break; done
 shot 07-eams-import 3
 adb logcat -d -s LiubaiTest LiubaiWeb > shots/eams.txt
@@ -81,7 +81,7 @@ grep -q "JW parsed 2 kind=eams" shots/eams.txt || { echo "EAMS fetch import fail
 # 导入失败时：显示卡在哪一步 + 重试 + 复制诊断信息（故意选错类型：强智接口在假服务器上不存在）
 go table:0; sleep 1
 adb logcat -c
-adb shell am start -n $P/.MainActivity --es open table:6 --es jwkind qz --es jwurl http://127.0.0.1:8765/eams/home.action --ez jwauto true > /dev/null
+adb shell am start -n $P/com.liubai.guard.MainActivity --es open table:6 --es jwkind qz --es jwurl http://127.0.0.1:8765/eams/home.action --ez jwauto true > /dev/null
 for i in $(seq 1 20); do sleep 2; adb logcat -d -s LiubaiTest | grep -q "JW " && break; done
 shot 07-jw-fail 3
 adb logcat -d -s LiubaiTest | grep "JW " | tee -a shots/eams.txt
@@ -89,32 +89,32 @@ adb logcat -d -s LiubaiTest | grep -q "JW fail notfound" || { echo "expected 'no
 kill $FE 2>/dev/null
 # 教务导入：按学校名搜索（预填搜索词）
 go table:0; sleep 1
-adb shell am start -n $P/.MainActivity --es open table:6 --es jwq 大连 > /dev/null; shot 07-jw-search 5
+adb shell am start -n $P/com.liubai.guard.MainActivity --es open table:6 --es jwq 大连 > /dev/null; shot 07-jw-search 5
 go table:0; sleep 1
-adb shell am start -n $P/.MainActivity --es open table:6 --es jwq 东北林业 > /dev/null; shot 07-jw-search-2 5
+adb shell am start -n $P/com.liubai.guard.MainActivity --es open table:6 --es jwq 东北林业 > /dev/null; shot 07-jw-search-2 5
 tapText 东北林业大学; shot 07-jw-search-pick 8
-adb shell am start -n $P/.MainActivity --es jwq "" > /dev/null
+adb shell am start -n $P/com.liubai.guard.MainActivity --es jwq "" > /dev/null
 go table:0; sleep 1
 # 新手教程 / 新功能指引（弹出来截图，再跳过）
 go home; sleep 2
-adb shell am start -n $P/.MainActivity --es tour first > /dev/null; shot 08-tour-first-1 3
+adb shell am start -n $P/com.liubai.guard.MainActivity --es tour first > /dev/null; shot 08-tour-first-1 3
 for k in 2 3 4 5 6; do tapText 下一步; shot 08-tour-first-$k 2; done
 adb shell input keyevent KEYCODE_BACK; sleep 1
-adb shell am start -n $P/.MainActivity --es tour new > /dev/null; shot 08-tour-new 3
+adb shell am start -n $P/com.liubai.guard.MainActivity --es tour new > /dev/null; shot 08-tour-new 3
 adb shell input keyevent KEYCODE_BACK; adb shell input keyevent KEYCODE_BACK; sleep 1
 go settings; shot 08-settings-tour 4
 go table:0; sleep 1
-adb shell am start -n $P/.MainActivity --es open focus; sleep 3
+adb shell am start -n $P/com.liubai.guard.MainActivity --es open focus; sleep 3
 adb shell input tap 960 190; shot 02-focus-set 3
 adb shell input keyevent KEYCODE_BACK; sleep 1
 
 # 停一下页（带「问一句」）、拦截页（每日用完 / 上课 / 打开次数）
-adb shell am start -f 0x10008000 -n $P/.PauseActivity --es pkg com.android.chrome --ei sec 5 --ez ask true; shot 03-pause-ask
+adb shell am start -f 0x10008000 -n $P/com.liubai.guard.PauseActivity --es pkg com.android.chrome --ei sec 5 --ez ask true; shot 03-pause-ask
 adb shell input keyevent KEYCODE_BACK
-adb shell am start -f 0x10008000 -n $P/.PauseActivity --es pkg com.android.chrome --ei sec 5 --ei again 10; shot 03-pause-again
+adb shell am start -f 0x10008000 -n $P/com.liubai.guard.PauseActivity --es pkg com.android.chrome --ei sec 5 --ei again 10; shot 03-pause-again
 adb shell input keyevent KEYCODE_BACK
 for w in daily class opens; do
-  adb shell am start -f 0x10008000 -n $P/.BlockActivity --es pkg com.android.chrome --es why $w; shot "04-block-$w"
+  adb shell am start -f 0x10008000 -n $P/com.liubai.guard.BlockActivity --es pkg com.android.chrome --es why $w; shot "04-block-$w"
   adb shell input keyevent KEYCODE_HOME
 done
 
@@ -124,7 +124,7 @@ ocr() {  # ocr 变体 期望行...
   local v=$1; shift
   adb push out/tt-$v.png /sdcard/Android/data/$P/files/t-$v.png > /dev/null
   adb logcat -b main -c
-  adb shell am start -n $P/.MainActivity --es ocr t-$v.png
+  adb shell am start -n $P/com.liubai.guard.MainActivity --es ocr t-$v.png
   for i in $(seq 1 45); do sleep 2; adb logcat -d -s LiubaiTest | grep -q "OCR \(OK\|FAIL\)" && break; done
   adb logcat -d -s LiubaiTest > shots/ocr-$v.txt
   grep "OCR \(OK\|FAIL\|ROW\)" shots/ocr-$v.txt | sed "s/^/[$v] /"
@@ -140,15 +140,15 @@ ocr ko "1|자료구조|480|580" "3|영어회화|600|700" "5|물리학|840|940"
 
 # 其他语言下的主要页面
 for lang in en de ja; do
-  adb shell am start -n $P/.MainActivity --es setlang $lang; sleep 5
-  adb shell am start -n $P/.MainActivity; shot "06-$lang-home" 5
-  for s in focus time:0 table settings groups weekly; do adb shell am start -n $P/.MainActivity --es open "$s"; shot "06-$lang-${s/:/-}" 3; done
-  adb shell am start -f 0x10008000 -n $P/.PauseActivity --es pkg com.android.chrome --ei sec 5 --ez ask true; shot "06-$lang-pause"
+  adb shell am start -n $P/com.liubai.guard.MainActivity --es setlang $lang; sleep 5
+  adb shell am start -n $P/com.liubai.guard.MainActivity; shot "06-$lang-home" 5
+  for s in focus time:0 table settings groups weekly; do adb shell am start -n $P/com.liubai.guard.MainActivity --es open "$s"; shot "06-$lang-${s/:/-}" 3; done
+  adb shell am start -f 0x10008000 -n $P/com.liubai.guard.PauseActivity --es pkg com.android.chrome --ei sec 5 --ez ask true; shot "06-$lang-pause"
   adb shell input keyevent KEYCODE_BACK
-  adb shell am start -f 0x10008000 -n $P/.BlockActivity --es pkg com.android.chrome --es why daily; shot "06-$lang-block"
+  adb shell am start -f 0x10008000 -n $P/com.liubai.guard.BlockActivity --es pkg com.android.chrome --es why daily; shot "06-$lang-block"
   adb shell input keyevent KEYCODE_HOME
 done
-adb shell am start -n $P/.MainActivity --es setlang zh; sleep 4
+adb shell am start -n $P/com.liubai.guard.MainActivity --es setlang zh; sleep 4
 
 if crashed; then echo "CRASH (debug)"; adb logcat -d -b crash | tee shots/crash-debug.txt; fail=1; fi
 
@@ -156,8 +156,8 @@ if crashed; then echo "CRASH (debug)"; adb logcat -d -b crash | tee shots/crash-
 adb uninstall $P
 adb logcat -c
 adb install -r -g out/test-release.apk || { echo "INSTALL RELEASE FAILED"; exit 1; }
-adb shell am start -n $P/.MainActivity; shot 05-release-start 6
-adb shell am start -n $P/.MainActivity --es open focus; shot 05-release-again 3
+adb shell am start -n $P/com.liubai.guard.MainActivity; shot 05-release-start 6
+adb shell am start -n $P/com.liubai.guard.MainActivity --es open focus; shot 05-release-again 3
 if crashed; then echo "CRASH (release)"; adb logcat -d -b crash | tee shots/crash-release.txt; fail=1; fi
 
 adb logcat -d > shots/logcat.txt
