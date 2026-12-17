@@ -70,7 +70,7 @@ class PauseActivity : ComponentActivity() {
                     ) {
                         Spacer(Modifier.height(70.dp))
                         Text(when { again > 0 -> tr("{0} 已经连续刷了 {1} 分钟", name, again); light -> tr("水课时间，要打开{0} 了", name); else -> tr("要打开{0} 了", name) }, fontSize = 15.sp, color = Tk.OnSkySoft, style = Tk.SkyText)
-                        Text(if (again > 0) tr("歇一下吗") else tr("先停一下"), fontSize = 50.sp, fontWeight = FontWeight.Normal, fontFamily = Tk.Serif, color = Tk.OnSky, lineHeight = 56.sp, style = Tk.SkyText, modifier = Modifier.padding(top = 6.dp))
+                        Text(if (again > 0) tr("歇一下吗") else tr("先停一下"), fontSize = if (Tr.cjk) 50.sp else 42.sp, fontWeight = FontWeight.Normal, fontFamily = Tk.Serif, color = Tk.OnSky, lineHeight = if (Tr.cjk) 56.sp else 46.sp, textAlign = TextAlign.Center, style = Tk.SkyText, modifier = Modifier.padding(top = 6.dp))
                         val big = if (ask) 160.dp else 220.dp
                         Spacer(Modifier.height(if (ask) 28.dp else 44.dp))
                         Box(Modifier.size(big), contentAlignment = Alignment.Center) {

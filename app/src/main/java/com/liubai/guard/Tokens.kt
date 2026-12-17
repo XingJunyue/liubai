@@ -61,6 +61,9 @@ object Tk {
     /** cloud-shade 30% 叠在白底上：小部件里「普通课」标签的浅蓝底。 */
     val SkyWash = Color(0xFFDDE7F2)
 
+    /** 「已开启 / 已就绪」状态字：设置页文案写着「绿色的是已经就绪的」，所以保留一个沉稳的绿（DESIGN.md 未定义，见 Project overrides）。 */
+    val Ready = Color(0xFF4E7A5D)
+
     /** 天空上的白字 / 白胶囊按钮。 */
     val OnSky = Color.White
     val OnSkySoft = Color.White.copy(alpha = 0.82f)
@@ -155,10 +158,11 @@ object Tk {
 /** 一朵积云在画布里的位置（按宽高比例），w 为相对宽度。 */
 private class Cloud(val x: Float, val y: Float, val w: Float)
 
-private val COVER_CLOUDS = listOf(Cloud(0.12f, 0.08f, 0.62f), Cloud(0.92f, 0.30f, 0.55f), Cloud(0.05f, 0.42f, 0.42f),
-    Cloud(0.88f, 0.50f, 0.58f), Cloud(0.10f, 0.78f, 0.62f), Cloud(0.90f, 0.70f, 0.55f))
+/** 整页天空的云：贴着四边和下半部，正中留出一条空天给白字（标题、说明都在上半部中间）。 */
+private val COVER_CLOUDS = listOf(Cloud(0.10f, 0.015f, 0.62f), Cloud(1.10f, 0.12f, 0.46f), Cloud(-0.12f, 0.47f, 0.44f),
+    Cloud(1.12f, 0.62f, 0.50f), Cloud(0.02f, 0.80f, 0.58f), Cloud(0.98f, 0.96f, 0.62f))
 /** 卡片里的云只放右上、右下，让文字落在空的蓝天上。 */
-private val CARD_CLOUDS = listOf(Cloud(0.94f, -0.12f, 0.36f), Cloud(1.02f, 1.14f, 0.44f))
+private val CARD_CLOUDS = listOf(Cloud(0.94f, -0.12f, 0.36f), Cloud(1.06f, 1.22f, 0.40f))
 
 private fun DrawScope.soft(c: Color, center: Offset, rx: Float, ry: Float) {
     // 用径向渐变画出柔边椭圆（不依赖 API 31 的模糊）

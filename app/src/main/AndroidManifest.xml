@@ -46,6 +46,7 @@
             android:excludeFromRecents="true" android:launchMode="singleTask"
             android:taskAffinity="com.liubai.guard.unlock" />
         <activity android:name=".PauseActivity" android:exported="false"
+            android:theme="@style/Theme.Liubai.Sky"
             android:excludeFromRecents="true" android:launchMode="singleTask"
             android:taskAffinity="com.liubai.guard.pause" />
         <receiver android:name=".KeepReceiver" android:exported="true">

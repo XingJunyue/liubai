@@ -118,7 +118,7 @@ private fun StatusRow(label: String, sub: String, ok: Boolean?, act: String? = n
         }
         Spacer(Modifier.width(10.dp))
         when (ok) {
-            true -> Text(tr("已开启"), fontSize = 13.sp, color = C.SageInk, fontWeight = FontWeight.SemiBold)
+            true -> Text(tr("已开启"), fontSize = 13.sp, color = Tk.Ready, fontWeight = FontWeight.SemiBold)
             false -> Text(tr("去开启 ›"), fontSize = 13.sp, color = C.ClayDeep, fontWeight = FontWeight.SemiBold)
             null -> Text(act ?: tr("去设置 ›"), fontSize = 13.sp, color = C.Soft)
         }
