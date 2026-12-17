@@ -34,7 +34,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private fun levelColor(l: Int) = when (l) { 2 -> C.Clay; 1 -> C.Sage; else -> C.Faint }
+private fun levelColor(l: Int) = when (l) { 2 -> C.Clay; 1 -> Tk.P.secondary; else -> C.Placeholder }
 
 /** 侧栏「时段」：上课、睡前、场景三块。 */
 @Composable
@@ -43,8 +43,8 @@ fun TimeScreen() {
     LaunchedEffect(Nav.subState.value) { tab = Nav.sub.coerceIn(0, 2) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
         Spacer(Modifier.height(8.dp))
-        Text(tr("时段"), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
-        Text(tr("到点自动变严，不用每次自己开"), fontSize = 14.sp, color = C.Soft, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
+        PageTitle(tr("时段"), Doodle.CLOCK)
+        Text(tr("到点自动变严，不用每次自己开"), fontSize = 14.sp, color = C.Soft, fontFamily = Tk.Serif, fontStyle = Tk.AsideStyle, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
         Segments(listOf(tr("上课"), tr("睡前"), tr("场景")), tab) { tab = it }
         Spacer(Modifier.height(14.dp))
         when (tab) {
@@ -83,10 +83,12 @@ private fun CourseTab() {
         HushToggle(tr("上课时收起通知"), tr("重要课和普通课期间先收起，下课自动放回"), { Scenes.quiet(it) }, { x, v -> Scenes.setQuiet(x, v) })
     }
     // 课表本身在单独的「课表」页
-    Row(Modifier.padding(top = 14.dp).fillMaxWidth().clip(Tk.R.Bubble).background(C.Card).clickable { Nav.open.value = "table" }
-        .padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.padding(top = 18.dp, start = 4.dp, end = 4.dp).fillMaxWidth().sticker(tilt = -1.2f).clickable { Nav.open.value = "table" }
+        .padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        PenDoodle(Doodle.BOOK, 46.dp, garnish = false)
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(tr("打开课表"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+            Text(tr("打开课表"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
             Text(if (courses.isEmpty()) tr("还没有课：可以从教务网站、截图或文件导入") else tr("{0} 节课 · 每节课的等级在课表里点开修改", courses.size),
                 fontSize = 12.sp, color = C.Soft, modifier = Modifier.padding(top = 2.dp))
         }
@@ -125,7 +127,7 @@ fun SlotSheet(start: Slot, wifi: Boolean, onSave: (Slot) -> Unit, onDelete: () -
     }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = C.Card) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp).navigationBarsPadding().verticalScroll(rememberScrollState())) {
-            Text(if (isNew) (if (wifi) tr("新建场景") else tr("添加一节课")) else tr("编辑"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+            Text(if (isNew) (if (wifi) tr("新建场景") else tr("添加一节课")) else tr("编辑"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
             Box(Modifier.padding(top = 12.dp).fillMaxWidth().clip(Tk.R.Field).background(C.Sand).padding(horizontal = 14.dp, vertical = 12.dp)) {
                 if (s.name.isEmpty()) Text(if (wifi) tr("名字，比如 图书馆、上班") else tr("课名"), fontSize = 14.sp, color = C.Faint)
                 BasicTextField(s.name, { s = s.copy(name = it.take(20)) }, singleLine = true, textStyle = TextStyle(fontSize = 14.sp, color = C.Ink), modifier = Modifier.fillMaxWidth())
@@ -174,7 +176,7 @@ internal fun ReviewSheet(found: List<Slot>, shot: android.net.Uri?, onAdd: (List
     }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = C.Card) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp).navigationBarsPadding()) {
-            Text(if (items.isEmpty()) tr("自己填课表") else tr("认出 {0} 节课", items.size), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+            Text(if (items.isEmpty()) tr("自己填课表") else tr("认出 {0} 节课", items.size), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
             Text(tr("对照截图核对：点一行可以改课名、星期、节次和时间，漏掉的点「补一节」，不要的取消勾选"), fontSize = 12.sp, color = C.Faint, lineHeight = 18.sp, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
             if (pic != null) {
                 androidx.compose.foundation.Image(pic, null, contentScale = androidx.compose.ui.layout.ContentScale.FillWidth,
@@ -230,7 +232,7 @@ internal fun ReviewSheet(found: List<Slot>, shot: android.net.Uri?, onAdd: (List
 internal fun CalendarPick(cals: List<Pair<Long, String>>, onPick: (Long) -> Unit, onClose: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onClose, containerColor = C.Card) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp).navigationBarsPadding()) {
-            Text(tr("选课表所在的日历"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+            Text(tr("选课表所在的日历"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
             Text(tr("其他课表 App 可以先同步到系统日历"), fontSize = 12.sp, color = C.Faint, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
             if (cals.isEmpty()) Text(tr("没有找到日历"), fontSize = 14.sp, color = C.Soft)
             for ((id, n) in cals) Text(n, fontSize = 15.sp, color = C.Ink, modifier = Modifier.fillMaxWidth().clip(Tk.R.Field).clickable { onPick(id) }.padding(vertical = 12.dp))

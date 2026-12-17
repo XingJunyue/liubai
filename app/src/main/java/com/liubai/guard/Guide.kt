@@ -27,8 +27,8 @@ private val SECTIONS = listOf(
 fun GuideScreen(onDone: (() -> Unit)? = null) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
         Spacer(Modifier.height(8.dp))
-        Text(tr("使用说明"), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
-        Text(tr("两分钟看完，之后在侧栏随时能找到"), fontSize = 14.sp, color = C.Soft, modifier = Modifier.padding(top = 4.dp))
+        PageTitle(tr("使用说明"), Doodle.BOOK)
+        Text(tr("两分钟看完，之后在侧栏随时能找到"), fontSize = 14.sp, color = C.Soft, fontFamily = Tk.Serif, fontStyle = Tk.AsideStyle, modifier = Modifier.padding(top = 4.dp))
         Spacer(Modifier.height(16.dp))
         SECTIONS.forEachIndexed { i, (t, body) ->
             SoftCard(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {

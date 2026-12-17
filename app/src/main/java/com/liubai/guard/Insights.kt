@@ -109,7 +109,7 @@ fun Plant(stage: Int, size: Dp) {
     Canvas(Modifier.size(size)) {
         val u = this.size.width / 100f
         // 土
-        drawRoundRect(Tk.P.tileEdge, Offset(22f * u, 82f * u), Size(56f * u, 10f * u), CornerRadius(5f * u))
+        drawRoundRect(Tk.P.hairline, Offset(22f * u, 82f * u), Size(56f * u, 10f * u), CornerRadius(5f * u))
         if (stage == 0) { drawOval(Tk.P.ink, Offset(44f * u, 74f * u), Size(12f * u, 9f * u)); return@Canvas }
         val h = listOf(0f, 18f, 32f, 48f, 60f)[stage.coerceIn(0, 4)]
         val baseY = 82f * u
@@ -170,7 +170,7 @@ fun InsightsTop() {
             Plant(stage, 86.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(Growth.STAGES[stage].second, fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+                Text(Growth.STAGES[stage].second, fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
                 Text(tr("累计专注 {0}", hmShort(tf)), fontSize = 13.sp, color = C.Soft, modifier = Modifier.padding(top = 3.dp))
                 Growth.next(tf)?.let { Text(tr("再专注 {0} 长大一点", hmShort(it - tf)), fontSize = 12.sp, color = C.Faint, modifier = Modifier.padding(top = 2.dp)) }
                 Text(if (st > 0) tr("已连续专注 {0} 天", st) else tr("今天专注满 20 分钟就开始计天数"), fontSize = 13.sp, color = C.SageInk, modifier = Modifier.padding(top = 6.dp))
@@ -181,14 +181,14 @@ fun InsightsTop() {
     Spacer(Modifier.height(12.dp))
     SoftCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(tr("两周趋势"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.weight(1f))
+            Text(tr("两周趋势"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.weight(1f))
             Box(Modifier.width(170.dp)) { Segments(listOf(tr("刷"), tr("专注"), tr("拿起")), mode) { mode = it } }
         }
         val t = tr
         if (t == null) Text(tr("正在整理…"), fontSize = 13.sp, color = C.Faint, modifier = Modifier.padding(top = 12.dp))
         else {
             val v = when (mode) { 0 -> t.usage; 1 -> t.focus; else -> t.pickups }
-            val col = when (mode) { 0 -> C.Clay; 1 -> C.Sage; else -> C.ClayDeep.copy(alpha = 0.7f) }
+            val col = when (mode) { 0 -> C.Clay; 1 -> Tk.P.secondary; else -> Tk.P.faint }
             val avg = v.take(13).filter { it > 0 }.let { if (it.isEmpty()) 0 else it.sum() / it.size }
             Text(
                 when (mode) { 0 -> tr("今天刷了 {0} 分钟 · 平时约 {1} 分钟", v.last(), avg); 1 -> tr("今天专注 {0} 分钟 · 平时约 {1} 分钟", v.last(), avg); else -> tr("今天拿起 {0} 次 · 平时约 {1} 次", v.last(), avg) },
@@ -202,7 +202,7 @@ fun InsightsTop() {
     val badges = remember { Badges.all(c) }
     SoftCard(Modifier.fillMaxWidth().clickable { showBadges = !showBadges }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(tr("成就"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.weight(1f))
+            Text(tr("成就"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.weight(1f))
             Text("${badges.count { it.got }} / ${badges.size}  ${if (showBadges) tr("收起") else "›"}", fontSize = 13.sp, color = C.Soft)
         }
         if (showBadges) for (b in badges) Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {

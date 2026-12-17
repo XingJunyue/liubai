@@ -36,8 +36,8 @@ fun SettingsScreen(poemsOn: Boolean, onPoems: (Boolean) -> Unit) {
     val appInfo = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${c.packageName}"))
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
-        Text(tr("设置"), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 14.dp))
-        Text(tr("权限和开关都在这里，绿色的是已经就绪的"), fontSize = 14.sp, color = C.Soft, modifier = Modifier.padding(top = 4.dp, bottom = 16.dp))
+        PageTitle(tr("设置"), Doodle.GEAR, Modifier.padding(top = 14.dp))
+        Text(tr("权限和开关都在这里，绿色的是已经就绪的"), fontSize = 14.sp, color = C.Soft, fontFamily = Tk.Serif, fontStyle = Tk.AsideStyle, modifier = Modifier.padding(top = 4.dp, bottom = 16.dp))
 
         SectionTitle(tr("语言") + if (Tr.lang == "en") "" else " · Language")
         SoftCard(Modifier.fillMaxWidth()) {
@@ -113,12 +113,12 @@ private fun StatusRow(label: String, sub: String, ok: Boolean?, act: String? = n
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text(label, fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
-            Text(sub, fontSize = 12.sp, color = C.Faint, lineHeight = 17.sp, modifier = Modifier.padding(top = 2.dp))
+            Text(label, style = Tk.T.rowTitle, color = C.Ink)
+            Aside(sub, Modifier.padding(top = 2.dp), size = 12.5.sp)
         }
         Spacer(Modifier.width(10.dp))
         when (ok) {
-            true -> Text(tr("已开启"), fontSize = 13.sp, color = Tk.Ready, fontWeight = FontWeight.SemiBold)
+            true -> LiveDot(tr("已开启"))
             false -> Text(tr("去开启 ›"), fontSize = 13.sp, color = C.ClayDeep, fontWeight = FontWeight.SemiBold)
             null -> Text(act ?: tr("去设置 ›"), fontSize = 13.sp, color = C.Soft)
         }
@@ -127,7 +127,5 @@ private fun StatusRow(label: String, sub: String, ok: Boolean?, act: String? = n
 
 @Composable
 private fun LangChip(t: String, on: Boolean, onClick: () -> Unit) {
-    Text(t, fontSize = 14.sp, color = if (on) C.OnInk else C.Ink,
-        modifier = Modifier.padding(4.dp).clip(Tk.R.Pill)
-            .background(if (on) C.Clay else C.Sand).clickable { onClick() }.padding(horizontal = 14.dp, vertical = 8.dp))
+    TextTab(t, on, Modifier.padding(end = 12.dp)) { onClick() }
 }

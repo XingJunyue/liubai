@@ -303,7 +303,7 @@ fun FocusScreen(onBack: () -> Unit = {}) {
     val total = remember(tick) { Focus.totalMs(c) }
     val shown = if (phase == Focus.IDLE) Focus.next(c) else phase
     val isBreak = shown != Focus.WORK
-    val accent by animateColorAsState(if (isBreak) C.Sage else C.Clay, tween(600), label = "a")
+    val accent by animateColorAsState(if (isBreak) Tk.P.plates[0] else C.Clay, tween(600), label = "a")
     val frac by animateFloatAsState(if (total <= 0) 0f else 1f - left.toFloat() / total, tween(300), label = "f")
     var showSet by remember { mutableStateOf(false) }
     var showWl by remember { mutableStateOf(false) }
@@ -330,9 +330,9 @@ fun FocusScreen(onBack: () -> Unit = {}) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("‹", fontSize = 26.sp, color = C.Soft, modifier = Modifier.clip(CircleShape).clickable { onBack() }.padding(horizontal = 10.dp))
+            RoundKey(Modifier.padding(end = 12.dp), size = 40.dp, onClick = onBack) { Text("‹", fontSize = 24.sp, color = C.Ink, modifier = Modifier.offset(y = (-2).dp)) }
             Column(Modifier.weight(1f)) {
-                Text(tr("专注"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+                Text(tr("专注"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
                 Text(
                     when {
                         scholar -> tr("无敌模式：只开放白名单")
@@ -342,8 +342,8 @@ fun FocusScreen(onBack: () -> Unit = {}) {
                     fontSize = 12.sp, color = C.Soft, maxLines = 1
                 )
             }
-            Text(tr("设置"), fontSize = 14.sp, color = C.Ink, fontWeight = FontWeight.Medium,
-                modifier = Modifier.clip(Tk.R.Field).background(C.Card).clickable { showSet = true }.padding(horizontal = 14.dp, vertical = 8.dp))
+            Text(tr("设置"), style = Tk.T.tab.copy(fontSize = 14.sp), color = C.Ink,
+                modifier = Modifier.clip(Tk.R.Pill).background(Tk.P.sticker).border(Tk.E.ring, C.Ink, Tk.R.Pill).clickable { showSet = true }.padding(horizontal = 14.dp, vertical = 8.dp))
         }
 
         // 阶段选择：只在空闲时可切换，轻量的文字标签
@@ -356,9 +356,10 @@ fun FocusScreen(onBack: () -> Unit = {}) {
                         .clickable(enabled = phase == Focus.IDLE) { Focus.choose(c, ph); tick++ }
                         .padding(horizontal = 6.dp, vertical = 4.dp)
                 ) {
-                    Text(Focus.NAMES[ph]!!, fontSize = 14.sp, color = if (on) C.Ink else C.Faint,
-                        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
-                    Box(Modifier.padding(top = 6.dp).size(4.dp).clip(CircleShape).background(if (on) accent else Color.Transparent))
+                    Text(Focus.NAMES[ph]!!, style = if (on) Tk.T.tab else Tk.T.tab.copy(fontWeight = FontWeight.Normal, fontStyle = Tk.AsideStyle),
+                        color = if (on) C.Ink else C.Soft)
+                    Spacer(Modifier.height(4.dp))
+                    if (on) Squiggle(28.dp) else Spacer(Modifier.height(6.dp))
                 }
             }
         }
@@ -411,6 +412,10 @@ fun FocusScreen(onBack: () -> Unit = {}) {
                 val inset = sw / 2 + 10.dp.toPx()
                 val sz = Size(size.width - inset * 2, size.height - inset * 2)
                 val tl = Offset(inset, inset)
+                // 错位的黄油色印块 + 一道钢笔内圈：数字印在上面
+                val ri = sz.width / 2 - 22.dp.toPx()
+                drawCircle(Tk.P.butter, ri, Offset(size.width / 2 + 5.dp.toPx(), size.height / 2 + 4.dp.toPx()))
+                drawCircle(C.Ink, ri, Offset(size.width / 2, size.height / 2), style = Stroke(1.6.dp.toPx()))
                 drawArc(C.Track, 0f, 360f, false, tl, sz, style = Stroke(sw))
                 if (frac > 0f) drawArc(accent, -90f, 360f * frac, false, tl, sz, style = Stroke(sw, cap = StrokeCap.Round))
                 // 进度端点的小圆点
@@ -418,12 +423,12 @@ fun FocusScreen(onBack: () -> Unit = {}) {
                 val r = sz.width / 2
                 val cx = size.width / 2 + (r * Math.cos(ang)).toFloat()
                 val cy = size.height / 2 + (r * Math.sin(ang)).toFloat()
-                if (frac > 0f) drawCircle(Color.White, sw * 0.9f, Offset(cx, cy))
+                if (frac > 0f) drawCircle(Tk.P.paper, sw * 0.9f, Offset(cx, cy))
                 if (frac > 0f) drawCircle(accent, sw * 0.55f, Offset(cx, cy))
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(if (idle) mmss(dialMin * 60_000L) else mmss(left), fontSize = 64.sp, fontWeight = FontWeight.Normal, color = C.Ink,
-                    fontFamily = Tk.Serif, letterSpacing = (-1).sp)
+                Text(if (idle) mmss(dialMin * 60_000L) else mmss(left), fontSize = 56.sp, fontWeight = FontWeight.Bold, color = C.Ink,
+                    fontFamily = Tk.Num, letterSpacing = (-1).sp)
                 Text(
                     when {
                         phase == Focus.IDLE -> tr("沿圆环拖动调时长")
@@ -431,7 +436,7 @@ fun FocusScreen(onBack: () -> Unit = {}) {
                         isBreak -> tr("放松一下")
                         else -> tr("正在专注")
                     },
-                    fontSize = 13.sp, color = C.Soft, modifier = Modifier.padding(top = 2.dp)
+                    fontSize = 13.sp, color = C.Ink, fontFamily = Tk.Serif, fontStyle = Tk.AsideStyle, modifier = Modifier.padding(top = 2.dp)
                 )
             }
         }
@@ -467,21 +472,21 @@ fun FocusScreen(onBack: () -> Unit = {}) {
                 if (strict && running) {
                     Canvas(Modifier.size(22.dp)) { // 小锁
                         val w = size.width; val hh = size.height
-                        drawRoundRect(Color.White, Offset(w * 0.12f, hh * 0.45f), Size(w * 0.76f, hh * 0.55f),
+                        drawRoundRect(Tk.P.paper, Offset(w * 0.12f, hh * 0.45f), Size(w * 0.76f, hh * 0.55f),
                             androidx.compose.ui.geometry.CornerRadius(w * 0.12f))
-                        drawArc(Color.White, 180f, 180f, false, Offset(w * 0.27f, hh * 0.08f), Size(w * 0.46f, hh * 0.6f),
+                        drawArc(Tk.P.paper, 180f, 180f, false, Offset(w * 0.27f, hh * 0.08f), Size(w * 0.46f, hh * 0.6f),
                             style = Stroke(w * 0.11f))
                     }
                 } else if (running) {
                     Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        repeat(2) { Box(Modifier.width(5.dp).height(22.dp).clip(RoundedCornerShape(3.dp)).background(Color.White)) }
+                        repeat(2) { Box(Modifier.width(5.dp).height(22.dp).clip(RoundedCornerShape(3.dp)).background(Tk.P.paper)) }
                     }
                 } else {
                     Canvas(Modifier.size(24.dp).offset(x = 2.dp)) {
                         val path = androidx.compose.ui.graphics.Path().apply {
                             moveTo(size.width * 0.18f, 0f); lineTo(size.width, size.height / 2); lineTo(size.width * 0.18f, size.height); close()
                         }
-                        drawPath(path, Color.White)
+                        drawPath(path, Tk.P.paper)
                     }
                 }
             }
@@ -507,12 +512,11 @@ fun FocusScreen(onBack: () -> Unit = {}) {
         Column(Modifier.padding(top = 18.dp).fillMaxWidth().clip(Tk.R.Bubble).background(C.Card).padding(horizontal = 18.dp, vertical = 4.dp)) {
             Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(tr("无敌模式"), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+                    Text(tr("无敌模式"), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
                     Text(if (strict) tr("这个番茄做完才能停") else tr("除了白名单都打不开"), fontSize = 12.sp, color = C.Faint)
                 }
                 androidx.compose.material3.Switch(scholar, { scholar = it; Focus.setScholar(c, it) }, enabled = !strict,
-                    colors = androidx.compose.material3.SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = C.Clay,
-                        uncheckedThumbColor = Color.White, uncheckedTrackColor = C.Track, uncheckedBorderColor = C.Track))
+                    colors = LiubaiSwitch())
             }
             if (scholar) Row(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(Tk.R.Field).background(C.Sand)
                 .clickable(enabled = !strict) { showWl = true }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -522,14 +526,14 @@ fun FocusScreen(onBack: () -> Unit = {}) {
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(C.Track.copy(alpha = 0.7f)))
             Row(Modifier.fillMaxWidth().clickable { showNoise = true }.padding(vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("白噪音"), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.weight(1f))
+                Text(tr("白噪音"), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.weight(1f))
                 Text(Noise.label(nk), fontSize = 14.sp, color = if (nk == "off") C.Faint else accent, fontWeight = FontWeight.Medium)
                 Text("  ›", fontSize = 15.sp, color = C.Faint)
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(C.Track.copy(alpha = 0.7f)))
             Row(Modifier.fillMaxWidth().clickable { showSeq = true }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(tr("顺序"), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+                    Text(tr("顺序"), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
                     Text(if (lps == 0) tr("循环不限") else tr("循环 {0} 遍", lps), fontSize = 12.sp, color = C.Faint)
                 }
                 MiniPuzzle(sq)
@@ -558,8 +562,8 @@ private fun SeqScreen(idle: Boolean, onBack: () -> Unit) {
     androidx.activity.compose.BackHandler { onBack() }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("‹", fontSize = 26.sp, color = C.Soft, modifier = Modifier.clip(CircleShape).clickable { onBack() }.padding(horizontal = 10.dp))
-            Text(tr("顺序"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+            RoundKey(Modifier.padding(end = 10.dp), size = 40.dp, onClick = { onBack() }) { Text("‹", fontSize = 24.sp, color = C.Ink, modifier = Modifier.offset(y = (-2).dp)) }
+            Text(tr("顺序"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
         }
         Spacer(Modifier.height(12.dp))
         SeqEditor(enabled = idle) {}
@@ -599,8 +603,7 @@ private fun FocusSettings(idle: Boolean, strict: Boolean, onWhitelist: () -> Uni
                 Text(label, fontSize = 15.sp, color = C.Ink)
                 if (sub != null) Text(sub, fontSize = 12.sp, color = C.Faint, lineHeight = 16.sp)
             }
-            androidx.compose.material3.Switch(on, onChange, enabled = enabled, colors = androidx.compose.material3.SwitchDefaults.colors(
-                checkedThumbColor = Color.White, checkedTrackColor = C.Clay, uncheckedThumbColor = Color.White, uncheckedTrackColor = C.Track, uncheckedBorderColor = C.Track))
+            androidx.compose.material3.Switch(on, onChange, enabled = enabled, colors = LiubaiSwitch())
         }
     }
     @Composable
@@ -632,8 +635,8 @@ private fun FocusSettings(idle: Boolean, strict: Boolean, onWhitelist: () -> Uni
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("‹", fontSize = 26.sp, color = C.Soft, modifier = Modifier.clip(CircleShape).clickable { onBack() }.padding(horizontal = 10.dp))
-            Text(tr("专注设置"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+            RoundKey(Modifier.padding(end = 10.dp), size = 40.dp, onClick = { onBack() }) { Text("‹", fontSize = 24.sp, color = C.Ink, modifier = Modifier.offset(y = (-2).dp)) }
+            Text(tr("专注设置"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
         }
 
         group(tr("时长")) {
@@ -677,7 +680,7 @@ fun FocusPill(onOpen: () -> Unit) {
         !running -> tr("{0} 已暂停 · {1}", Focus.NAMES[phase], mmss(Focus.leftMs(c)))
         else -> tr("{0}中 · {1}", Focus.NAMES[phase], mmss(Focus.leftMs(c)))
     }
-    val dot = if (phase == Focus.SHORT || phase == Focus.LONG) C.Sage else C.Clay
+    val dot = if (phase == Focus.SHORT || phase == Focus.LONG) Tk.P.green else C.Clay
     Row(
         Modifier.padding(top = 12.dp).clip(Tk.R.Bubble).background(C.Card).clickable { onOpen() }
             .padding(horizontal = 14.dp, vertical = 9.dp),
@@ -703,14 +706,10 @@ fun WhitelistScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal = 22.dp)) {
         Text(tr("‹ 完成"), fontSize = 15.sp, color = C.Soft, modifier = Modifier.padding(top = 14.dp)
             .clip(Tk.R.Field).clickable { Focus.setWhitelist(c, sel.toSet()); onBack() }.padding(vertical = 4.dp))
-        Text(tr("白名单"), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 10.dp))
-        Text(tr("无敌模式下只有这些能打开。电话、短信、输入法、系统设置和系统服务已默认放行。"), fontSize = 14.sp, color = C.Soft,
+        PageTitle(tr("白名单"), Doodle.PHONE, Modifier.padding(top = 10.dp))
+        Text(tr("无敌模式下只有这些能打开。电话、短信、输入法、系统设置和系统服务已默认放行。"), fontSize = 14.sp, color = C.Soft, fontFamily = Tk.Serif, fontStyle = Tk.AsideStyle,
             lineHeight = 21.sp, modifier = Modifier.padding(top = 4.dp))
-        Box(Modifier.padding(top = 12.dp).fillMaxWidth().clip(Tk.R.Field).background(C.Sand).padding(horizontal = 16.dp, vertical = 13.dp)) {
-            if (q.isEmpty()) Text(tr("搜索应用"), fontSize = 14.sp, color = C.Faint)
-            androidx.compose.foundation.text.BasicTextField(q, { q = it }, singleLine = true,
-                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, color = C.Ink), modifier = Modifier.fillMaxWidth())
-        }
+        AppSearchBox(q, { q = it }, Modifier.padding(top = 12.dp))
         val list = apps
         if (list == null) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -755,7 +754,7 @@ fun FocusButton(onOpen: () -> Unit) {
     Every(1000) { tick++ }
     val phase = remember(tick) { Focus.phase(c) }
     val frac = remember(tick) { if (phase == Focus.IDLE) 0f else 1f - Focus.leftMs(c).toFloat() / Focus.totalMs(c).coerceAtLeast(1) }
-    val col = if (phase == Focus.SHORT || phase == Focus.LONG) C.Sage else C.Clay
+    val col = if (phase == Focus.SHORT || phase == Focus.LONG) Tk.P.green else C.Clay
     val s = Look.scale("focus")
     val ink = Look.keyFg("focus")
     Row(
@@ -797,8 +796,8 @@ fun NoiseScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
         Text(tr("‹ 完成"), fontSize = 15.sp, color = C.Soft, modifier = Modifier.padding(top = 14.dp)
             .clip(Tk.R.Field).clickable { leave() }.padding(vertical = 4.dp))
-        Text(tr("白噪音"), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 10.dp))
-        Text(tr("点一下试听，选好后专注时自动播放"), fontSize = 14.sp, color = C.Soft, modifier = Modifier.padding(top = 4.dp))
+        PageTitle(tr("白噪音"), Doodle.LEAF, Modifier.padding(top = 10.dp))
+        Text(tr("点一下试听，选好后专注时自动播放"), fontSize = 14.sp, color = C.Soft, fontFamily = Tk.Serif, fontStyle = Tk.AsideStyle, modifier = Modifier.padding(top = 4.dp))
 
         @Composable
         fun cell(k: String, mod: Modifier) {
@@ -893,7 +892,7 @@ private fun SeqEditor(enabled: Boolean, onChange: () -> Unit) {
 
 // ---------------- 拖动拼图：编排专注和休息的顺序 ----------------
 
-private fun pieceColor(ph: Int) = when (ph) { Focus.WORK -> C.Clay; Focus.SHORT -> Tk.P.skyTop; else -> Tk.P.skyDeep }
+private fun pieceColor(ph: Int) = when (ph) { Focus.WORK -> C.Clay; Focus.SHORT -> Tk.P.plates[0]; else -> Tk.P.plates[2] }
 
 /** 拼图块：上边一个凹口，下边一个凸起，一块块扣在一起。 */
 private class PuzzleShape(private val tab: Float) : androidx.compose.ui.graphics.Shape {

@@ -238,12 +238,12 @@ fun AboutScreen() {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
         Spacer(Modifier.height(8.dp))
-        Text(tr("关于与更新"), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+        PageTitle(tr("关于与更新"), Doodle.SPROUT)
         Spacer(Modifier.height(18.dp))
         SoftCard(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Sprout(72.dp, ring = true)
-                Text(tr("留白"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 8.dp))
+                Text(tr("留白"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 8.dp))
                 Text(tr("版本 {0}", BuildConfig.VERSION_NAME), fontSize = 14.sp, color = C.Soft, modifier = Modifier.padding(top = 4.dp))
             }
             if (BuildConfig.PLAY) Text(tr("在 Google Play 里更新"), fontSize = 14.sp, color = C.Soft, modifier = Modifier.padding(top = 14.dp).align(Alignment.CenterHorizontally))
@@ -257,7 +257,7 @@ fun AboutScreen() {
                 "error" -> Text(if (Updater.lastError == "private") tr("仓库还没公开，暂时拿不到新版本") else tr("直连和镜像都没连上，换个网络再试试"), fontSize = 14.sp, color = C.ClayDeep, lineHeight = 20.sp)
                 "noperm" -> Text(tr("请允许留白「安装未知应用」，回来再点一次更新"), fontSize = 14.sp, color = C.ClayDeep, lineHeight = 20.sp)
                 "found", "downloading", "ready" -> if (r != null) {
-                    Text(tr("发现新版本 {0}", r.name), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+                    Text(tr("发现新版本 {0}", r.name), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
                     if (r.notes.isNotBlank()) Text(r.notes, fontSize = 13.sp, color = C.Soft, lineHeight = 20.sp, modifier = Modifier.padding(top = 6.dp))
                 }
             }
@@ -277,7 +277,7 @@ fun AboutScreen() {
         }
         Spacer(Modifier.height(14.dp))
         SoftCard(Modifier.fillMaxWidth()) {
-            Text(tr("没拦住？"), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+            Text(tr("没拦住？"), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
             Text(tr("复制诊断信息发给开发者，能看出是哪一步没接上。只包含守护状态和最近的界面事件。"), fontSize = 13.sp, color = C.Soft, lineHeight = 20.sp, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
             PrimaryButton(tr("复制诊断信息")) {
                 val cm = c.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
@@ -351,7 +351,7 @@ fun UpdatePrompt() {
         onDismissRequest = { if (state != "downloading") quit() },
         properties = androidx.compose.ui.window.DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
         containerColor = C.Card,
-        title = { Text(tr("发现新版本 {0}", r.name), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink) },
+        title = { Text(tr("发现新版本 {0}", r.name), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink) },
         text = {
             Column {
                 when (state) {

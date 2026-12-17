@@ -66,35 +66,45 @@ class BlockActivity : ComponentActivity() {
             else -> tr("今天的{0}时间用完啦", name) to tr("明天 0:00 再见 · 还有 {0}", Stats.untilMidnight())
         }
         val tips = listOf(
-            Tk.P.gold to tr("去倒杯温水"),
-            Tk.P.gold to tr("站起来伸个懒腰"),
-            Tk.P.gold to tr("看看窗外，让眼睛歇一会儿"),
-            Tk.P.gold to tr("给想念的人发条消息"),
-            Tk.P.gold to tr("早点睡，明天的你会感谢现在的你")
+            Doodle.CUP to tr("去倒杯温水"),
+            Doodle.SPROUT to tr("站起来伸个懒腰"),
+            Doodle.LEAF to tr("看看窗外，让眼睛歇一会儿"),
+            Doodle.PHONE to tr("给想念的人发条消息"),
+            Doodle.MOON to tr("早点睡，明天的你会感谢现在的你")
         ).shuffled().take(3)
         setContent {
             LiubaiTheme {
-                Box(Modifier.fillMaxSize()) {
-                    SkyPaint(Modifier.fillMaxSize())
+                Box(Modifier.fillMaxSize().background(Tk.P.paper)) {
                     Column(
                         Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 22.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Spacer(Modifier.height(48.dp))
-                        SlabTile(128.dp) { Sprout(112.dp, ring = false, moon = true) }
-                        Spacer(Modifier.height(26.dp))
-                        Text(title, fontSize = 31.sp, fontWeight = FontWeight.Normal, fontFamily = Tk.Serif, color = Tk.OnSky, textAlign = TextAlign.Center, lineHeight = 38.sp, style = Tk.SkyText)
-                        Spacer(Modifier.height(10.dp))
-                        Text(sub, fontSize = 16.5.sp, fontFamily = Tk.Serif, color = Tk.OnSkySoft, textAlign = TextAlign.Center, lineHeight = 24.sp, style = Tk.SkyText)
-                        Spacer(Modifier.height(26.dp))
-                        for ((col, t) in tips) {
-                            SoftCard(Modifier.fillMaxWidth().padding(bottom = 10.dp), pad = 16.dp) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(Modifier.size(8.dp).clip(CircleShape).background(col))
-                                    Spacer(Modifier.width(14.dp))
-                                    Text(t, fontSize = 16.5.sp, fontFamily = Tk.Serif, color = C.Ink)
+                        Spacer(Modifier.height(40.dp))
+                        // 歪着的大盘子：暖黑底上黄油色线描的月亮和小芽，顶边挂书签
+                        Box {
+                            Plate(112.dp, Tk.P.plateDark, Modifier.padding(top = 8.dp), tilt = -3f, serial = "No. " + java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR)) {
+                                PenDoodle(if (why == "bed") Doodle.MOON else Doodle.SPROUT, 72.dp, Modifier.padding(top = 22.dp), onDark = true, garnish = true)
+                            }
+                            Ribbon(Modifier.align(Alignment.TopEnd).padding(end = 18.dp))
+                        }
+                        Spacer(Modifier.height(24.dp))
+                        Text(title, style = Tk.T.display, color = Tk.P.ink, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(8.dp))
+                        Aside(sub, size = 15.sp, align = TextAlign.Center)
+                        Spacer(Modifier.height(24.dp))
+                        // 便签贴纸：三件小事，每件一张小钢笔画；右上角挂一支铅笔
+                        Box(Modifier.fillMaxWidth()) {
+                            Column(Modifier.fillMaxWidth().padding(top = 10.dp, end = 6.dp).sticker(tilt = -1.4f, shape = Tk.R.Note).padding(horizontal = 18.dp, vertical = 10.dp)) {
+                                tips.forEachIndexed { i, (d, t) ->
+                                    Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        PenDoodle(d, 34.dp, spot = i == 0, garnish = false)
+                                        Spacer(Modifier.width(14.dp))
+                                        Text(t, style = Tk.T.rowTitle, color = C.Ink)
+                                    }
+                                    if (i != tips.lastIndex) Hairline(Modifier.padding(start = 48.dp))
                                 }
                             }
+                            PenDoodle(Doodle.PENCIL, 56.dp, Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-18).dp), garnish = false)
                         }
                         Spacer(Modifier.weight(1f))
                         // 紧急用一下：每周几次，等 20 秒，放行 5 分钟；专注、无敌模式、重要课不行
@@ -108,12 +118,10 @@ class BlockActivity : ComponentActivity() {
                             finish()
                             packageManager.getLaunchIntentForPackage(Virt.real(pkg))?.let { try { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {} }
                         }
-                        if (canSos) Text(
+                        if (canSos) TextLink(
                             when { sos > 0 -> tr("{0} 秒后放行 5 分钟…", sos); left > 0 -> tr("有急事？紧急用 5 分钟 · 本周剩 {0} 次", left); else -> tr("本周的紧急次数用完了") },
-                            fontSize = 13.5.sp, color = Tk.OnSkySoft, textAlign = TextAlign.Center, style = Tk.SkyText,
-                            modifier = Modifier.padding(bottom = 10.dp).clip(Tk.R.Field)
-                                .clickable(enabled = left > 0 && sos < 0) { sos = 20 }.padding(horizontal = 14.dp, vertical = 8.dp)
-                        )
+                            Modifier.padding(bottom = 8.dp), enabled = left > 0 && sos < 0
+                        ) { sos = 20 }
                         PrimaryButton(if (why == "focus" || why == "scholar" || (why == "class" && Focus.phase(this@BlockActivity) == Focus.WORK)) tr("回到专注") else tr("回到桌面"), Modifier.padding(start = 8.dp, end = 8.dp, bottom = 24.dp), sky = true) { home() }
                     }
                 }

@@ -54,12 +54,12 @@ import java.time.LocalDate
 
 // ---------------- 配色 ----------------
 
-/** 课块配色：浅底 + 同色系深字，对比度够。 */
+/** 课块配色：Butter Hatch 的六种盘子底色 + 它们的浅版（与 sheet 混合），墨色字，相邻不同色。 */
 val COURSE_COLORS = listOf(
-    Color(0xFFF9D5DD) to Color(0xFF86283F), Color(0xFFFCE0CC) to Color(0xFF85400F), Color(0xFFFAEAC0) to Color(0xFF72540A),
-    Color(0xFFE2EFC6) to Color(0xFF465E14), Color(0xFFD1EDDA) to Color(0xFF215C37), Color(0xFFCBEBE7) to Color(0xFF1B5A55),
-    Color(0xFFD2E6F7) to Color(0xFF1C4F7A), Color(0xFFDADFF9) to Color(0xFF303C85), Color(0xFFE5D8F6) to Color(0xFF513085),
-    Color(0xFFF2D6EE) to Color(0xFF752A6C), Color(0xFFEDE2D0) to Color(0xFF5A4527), Color(0xFFDCE4EB) to Color(0xFF364858)
+    Color(0xFF97A59A) to Color(0xFF222322), Color(0xFFE1C3B0) to Color(0xFF38332C), Color(0xFF9DAAB4) to Color(0xFF222322),
+    Color(0xFFCFC0C4) to Color(0xFF38332C), Color(0xFFE9D08A) to Color(0xFF222322), Color(0xFFCAC6AA) to Color(0xFF38332C),
+    Color(0xFFD3A48C) to Color(0xFF222322), Color(0xFFBBC3B9) to Color(0xFF38332C), Color(0xFFB7A0AB) to Color(0xFF222322),
+    Color(0xFFBFC6C9) to Color(0xFF38332C), Color(0xFFAEAA82) to Color(0xFF222322), Color(0xFFEEDEAF) to Color(0xFF38332C)
 )
 
 /** 每门课一个颜色：按课名哈希，撞色时往后挪，同一张课表里尽量不重复。 */
@@ -292,7 +292,7 @@ fun TimetableScreen(onMenu: () -> Unit) {
             }
             Column(Modifier.weight(1f).padding(start = 4.dp).clip(Tk.R.Field).clickable { showTerm = true }.padding(horizontal = 6.dp, vertical = 2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (shownWeek == null) tr("课表") else tr("第 {0} 周", shownWeek), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, maxLines = 1)
+                    Text(if (shownWeek == null) tr("课表") else tr("第 {0} 周", shownWeek), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink, maxLines = 1)
                     val tag = when {
                         shownWeek == null -> null
                         shownWeek == nowWeek -> tr("本周")
@@ -535,7 +535,7 @@ private fun WeekGrid(
             }
             if (courses.isEmpty()) Column(Modifier.align(Alignment.Center).padding(horizontal = 40.dp).clip(Tk.R.Bubble).background(C.Card.copy(alpha = 0.92f)).padding(18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(tr("还没有课"), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+                Text(tr("还没有课"), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
                 Text(tr("点右上角的导入，从教务网站、截图或文件导入；也可以直接点格子加课。"), fontSize = 13.sp, color = C.Soft, lineHeight = 19.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
             }
         }
@@ -651,7 +651,7 @@ fun CourseSheet(start: Slot, isNew: Boolean = start.name.isEmpty(), onSave: (Slo
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = C.Card) {
         Column(Modifier.padding(horizontal = 22.dp).padding(bottom = 20.dp).navigationBarsPadding().imePadding().verticalScroll(rememberScrollState())) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (isNew) tr("添加课程") else tr("编辑课程"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.weight(1f))
+                Text(if (isNew) tr("添加课程") else tr("编辑课程"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.weight(1f))
                 val ok = s.name.isNotBlank() && s.days.isNotEmpty() && s.from != s.to
                 Text(tr("保存"), fontSize = 15.sp, color = if (ok) C.OnInk else C.Faint, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clip(Tk.R.Pill).background(if (ok) C.Clay else C.Sand).clickable(enabled = ok) {
@@ -775,7 +775,7 @@ fun TermSheet(openPicker: Boolean = false, onChange: () -> Unit, onClose: () -> 
     fun reload() { term = Scenes.termStart(c); week = Scenes.weekNow(c); onChange() }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = C.Card) {
         Column(Modifier.padding(horizontal = 22.dp).padding(bottom = 24.dp).navigationBarsPadding().verticalScroll(rememberScrollState())) {
-            Text(tr("学期与显示"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+            Text(tr("学期与显示"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
             Row(Modifier.padding(top = 16.dp).fillMaxWidth().clip(Tk.R.Field).background(C.Sand).clickable { pick = true }.padding(horizontal = 14.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -815,7 +815,7 @@ fun TermSheet(openPicker: Boolean = false, onChange: () -> Unit, onClose: () -> 
 fun SecTimesSheet(onChange: () -> Unit, onClose: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = C.Cream) {
         Column(Modifier.padding(horizontal = 18.dp).padding(bottom = 20.dp).navigationBarsPadding().verticalScroll(rememberScrollState())) {
-            Text(tr("每节课时间"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(start = 4.dp, bottom = 10.dp))
+            Text(tr("每节课时间"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(start = 4.dp, bottom = 10.dp))
             SecTimesCard(onChange)
         }
     }
@@ -875,7 +875,7 @@ fun ImportPreview(found: List<JwCourse>, onSave: (Boolean) -> Unit, onClose: () 
     val had = remember { Scenes.desired(c).count { it.kind == "course" } }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = C.Card) {
         Column(Modifier.padding(horizontal = 22.dp).padding(bottom = 20.dp).navigationBarsPadding()) {
-            Text(tr("识别到 {0} 节课", found.size), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+            Text(tr("识别到 {0} 节课", found.size), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
             Text(tr("{0} 门课程。核对一下，导入后还能在课表里点开修改。", found.map { it.name }.distinct().size), fontSize = 12.sp, color = C.Faint, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
             Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState())) {
                 for (k in found.sortedWith(compareBy({ it.day }, { it.start }))) {

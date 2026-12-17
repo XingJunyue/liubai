@@ -21,8 +21,8 @@ import java.time.LocalDate
 
 /** 课程等级的标签颜色（水课 / 普通 / 重要），课表和小部件共用。 */
 object LevelTag {
-    val FG = intArrayOf(Tk.P.secondary.toArgb(), Tk.P.skyDeep.toArgb(), Tk.P.ink.toArgb())
-    val BG = intArrayOf(Tk.P.well.toArgb(), Tk.SkyWash.toArgb(), Tk.P.goldSoft.toArgb())
+    val FG = intArrayOf(Tk.P.secondary.toArgb(), Tk.P.ink.toArgb(), Tk.P.paper.toArgb())
+    val BG = intArrayOf(Tk.P.well.toArgb(), Tk.P.hairline.toArgb(), Tk.P.ink.toArgb())
 }
 
 /**
@@ -111,10 +111,10 @@ object CourseWidgets {
     }
 
     // ---------------- 画图 ----------------
-    private val INK = Tk.P.text.toArgb()
+    private val INK = Tk.P.ink.toArgb()
     private val SUB = Tk.P.secondary.toArgb()
     private val ACC = Tk.P.ink.toArgb()
-    private val CREAM = Tk.P.canvas.toArgb()
+    private val CREAM = Tk.P.paper.toArgb()
     private val NEXT_BG = Tk.P.well.toArgb()
     private val NEXT_FG = Tk.P.ink.toArgb()
 

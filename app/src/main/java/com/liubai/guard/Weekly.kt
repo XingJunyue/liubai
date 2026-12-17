@@ -1,6 +1,7 @@
 package com.liubai.guard
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -61,11 +62,11 @@ fun WeeklyScreen() {
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
         Spacer(Modifier.height(8.dp))
-        Text(tr("数据"), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
-        Text(tr("看得见的进步"), fontSize = 14.sp, color = C.Soft, modifier = Modifier.padding(top = 4.dp))
+        PageTitle(tr("数据"), Doodle.CHART)
+        Text(tr("看得见的进步"), fontSize = 14.sp, color = C.Soft, fontFamily = Tk.Serif, fontStyle = Tk.AsideStyle, modifier = Modifier.padding(top = 4.dp))
         Spacer(Modifier.height(18.dp))
         InsightsTop()
-        Text(tr("最近 7 天"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 8.dp, bottom = 10.dp))
+        SectionHead(tr("最近 7 天"), Modifier.padding(top = 18.dp, bottom = 12.dp))
         val x = w
         when {
             !Usage.granted(c) -> UsageGuide()
@@ -83,8 +84,8 @@ private fun WeekBody(x: Week) {
     Column(Modifier.fillMaxWidth()) {
 
         SoftCard(Modifier.fillMaxWidth()) {
-            Text(tr("这周一共用了"), fontSize = 13.sp, color = C.Soft)
-            Text(hm(x.total), fontSize = 30.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 2.dp))
+            CapsLabel(tr("这周一共用了"))
+            Text(hm(x.total), style = Tk.T.sheetTitle.copy(fontSize = 40.sp, lineHeight = 44.sp), color = C.Ink, modifier = Modifier.padding(top = 4.dp))
             val diff = x.prev - x.total
             val line = when {
                 x.prev == 0 -> tr("这是你和留白的第一周，慢慢来")
@@ -92,49 +93,45 @@ private fun WeekBody(x: Week) {
                 diff < 0 -> tr("比上周多了 {0}，下周我们再慢一点", hm(-diff))
                 else -> tr("和上周差不多，稳稳的")
             }
-            Text(line, fontSize = 13.sp, color = C.SageInk, modifier = Modifier.padding(top = 6.dp), lineHeight = 20.sp)
+            Aside(line, Modifier.padding(top = 6.dp))
             Spacer(Modifier.height(18.dp))
             val maxV = maxOf(x.days.maxOf { it.second }, x.limit, 1)
             Row(Modifier.fillMaxWidth().height(140.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
                 x.days.forEach { (label, v) ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
-                        Text("$v", fontSize = 10.sp, color = C.Faint)
+                        Text("$v", style = Tk.T.small.copy(fontSize = 11.sp), color = if (v == 0) C.Placeholder else C.Soft)
                         val over = x.limit > 0 && v > x.limit
-                        Box(
-                            Modifier.padding(top = 4.dp).width(18.dp)
-                                .height((100f * v / maxV).coerceAtLeast(4f).dp)
-                                .clip(RoundedCornerShape(9.dp))
-                                .background(if (over) C.Clay else C.Sage)
-                        )
-                        Text(label, fontSize = 11.sp, color = C.Soft, modifier = Modifier.padding(top = 6.dp))
+                        val h = (100f * v / maxV).coerceAtLeast(3f).dp
+                        // 钢笔柱：超出额度的是实心墨柱 + 错位的黄油色影子；没超的是墨线空心柱；空的日子是一截发丝色短桩
+                        Box(Modifier.padding(top = 4.dp).width(14.dp).height(h + 2.dp)) {
+                            val top = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)
+                            if (v == 0) Box(Modifier.align(Alignment.BottomCenter).width(10.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(C.Hair))
+                            else {
+                                if (over) Box(Modifier.align(Alignment.BottomStart).offset(x = 3.dp).width(10.dp).height(h).clip(top).background(Tk.P.butter))
+                                Box(Modifier.align(Alignment.BottomStart).padding(bottom = 2.dp).width(10.dp).height(h).clip(top)
+                                    .then(if (over) Modifier.background(C.Clay) else Modifier.background(Tk.P.sheet).border(1.5.dp, C.Clay, top)))
+                            }
+                        }
+                        Box(Modifier.width(36.dp).height(1.dp).background(C.Hair))
+                        CapsLabel(label, Modifier.padding(top = 6.dp), maxLines = 1)
                     }
                 }
             }
         }
 
         Spacer(Modifier.height(16.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SoftCard(Modifier.weight(1f)) {
-                Text(tr("守住的天数"), fontSize = 13.sp, color = C.Soft)
-                Text("${x.okDays} / 7", fontSize = 24.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.SageInk, modifier = Modifier.padding(top = 2.dp))
-            }
-            SoftCard(Modifier.weight(1f)) {
-                Text(tr("日均"), fontSize = 13.sp, color = C.Soft)
-                Text(hm(x.total / 7), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 6.dp))
-            }
-        }
+        FigureStrip(listOf("${x.okDays} / 7" to tr("守住的天数"), hm(x.total / 7) to tr("日均")))
 
         Spacer(Modifier.height(16.dp))
         SoftCard(Modifier.fillMaxWidth()) {
-            Text(tr("各应用"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+            Text(tr("各应用"), style = Tk.T.section, color = C.Ink)
             val top = maxOf(x.perApp.maxOf { it.second }, 1)
             x.perApp.forEach { (pkg, m) ->
                 val app = remember(pkg) { Apps.info(c, pkg) }
                 Column(Modifier.padding(top = 12.dp)) {
-                    Row { Text(app.label, fontSize = 14.sp, color = C.Ink, modifier = Modifier.weight(1f)); Text(hm(m), fontSize = 13.sp, color = C.Soft) }
-                    Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(C.Track)) {
-                        Box(Modifier.fillMaxWidth((m.toFloat() / top).coerceIn(0.02f, 1f)).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(C.Clay))
-                    }
+                    Row(verticalAlignment = Alignment.Bottom) { Text(app.label, style = Tk.T.rowTitle.copy(fontSize = 15.sp), color = C.Ink, modifier = Modifier.weight(1f)); Text(hm(m), style = Tk.T.small, color = C.Ink) }
+                    Spacer(Modifier.height(6.dp))
+                    SoftBar((m.toFloat() / top).coerceIn(0.02f, 1f), false)
                 }
             }
         }

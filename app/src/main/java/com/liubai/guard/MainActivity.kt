@@ -104,20 +104,21 @@ fun App() {
         drawerState = drawer,
         gesturesEnabled = screen in setOf("home", "weekly", "about", "groups", "bed", "time", "guide", "widget", "settings", "look"),
         drawerContent = {
-            ModalDrawerSheet(drawerContainerColor = C.Cream, drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp)) {
+            ModalDrawerSheet(drawerContainerColor = C.Cream, drawerShape = RoundedCornerShape(topEnd = Tk.R.sheet, bottomEnd = Tk.R.sheet)) {
                 Column(Modifier.fillMaxHeight().systemBarsPadding().padding(horizontal = 14.dp)) {
                     Row(Modifier.fillMaxWidth().padding(start = 8.dp, top = 22.dp, bottom = 22.dp), verticalAlignment = Alignment.CenterVertically) {
-                        SlabTile(44.dp, tilt = -9f, mini = true) { Sprout(36.dp) }
-                        Spacer(Modifier.width(14.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(tr("留白"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
-                            Text(tr("给生活留一点空白"), fontSize = 12.sp, color = C.Faint)
+                        // 头像：线描小芽 + 错位的黄油色圆
+                        Box(Modifier.size(44.dp)) {
+                            Box(Modifier.size(40.dp).offset(3.dp, 3.dp).clip(CircleShape).background(Tk.P.butter))
+                            Box(Modifier.size(40.dp).clip(CircleShape).border(1.4.dp, Tk.P.ink, CircleShape), contentAlignment = Alignment.Center) { PenDoodle(Doodle.SPROUT, 30.dp, spot = false, garnish = false) }
                         }
-                        Box(
-                            Modifier.size(42.dp).clip(CircleShape).background(if (screen == "settings") C.Sand else C.Card).border(Tk.E.hairline, C.Hair, CircleShape).clickable { go("settings") },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Gear(if (screen == "settings") C.ClayDeep else C.Ink)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            CapsLabel(tr("给生活留一点空白"), maxLines = 1)
+                            Text(tr("留白"), style = Tk.T.screen, color = C.Ink)
+                        }
+                        RoundKey(bg = if (screen == "settings") Tk.P.butter else Tk.P.sticker, onClick = { go("settings") }) {
+                            Gear(C.Ink)
                         }
                     }
                     DrawerItem(Look.label("menu_home", tr("今天")), screen == "home") { go("home") }
@@ -168,15 +169,13 @@ fun App() {
     }
 }
 
+/** 菜单键：圆钥匙（近白 + 1.5 墨线）里三道圆头墨线。外观页改过的底色 / 颜色 / 大小照旧生效。 */
 @Composable
 fun MenuButton(onMenu: () -> Unit) {
     val s = Look.scale("menu")
-    Box(
-        Modifier.size((42 * s).dp).clip(CircleShape).background(Look.keyBg("menu")).border(Tk.E.hairline, C.Hair, CircleShape).clickable { onMenu() },
-        contentAlignment = Alignment.Center
-    ) {
+    RoundKey(size = (42 * s).dp, bg = Look.keyBg("menu"), edge = if (Look.has("f_menu")) Look.keyFg("menu") else Tk.P.ink, onClick = onMenu) {
         Column(verticalArrangement = Arrangement.spacedBy((4 * s).dp)) {
-            repeat(3) { i -> Box(Modifier.width(((if (i == 1) 12 else 18) * s).dp).height((2 * s).dp).clip(RoundedCornerShape(1.dp)).background(Look.keyFg("menu"))) }
+            repeat(3) { i -> Box(Modifier.width(((if (i == 1) 12 else 17) * s).dp).height((1.8f * s).dp).clip(CircleShape).background(Look.keyFg("menu"))) }
         }
     }
 }
@@ -189,16 +188,17 @@ fun Paged(onMenu: () -> Unit, content: @Composable () -> Unit) {
     }
 }
 
+/** 侧栏项：选中 = 粗衬线 + 波浪线，其余斜体灰字（DESIGN.md 的文字页签），都在纸上，没有底色块。 */
 @Composable
 fun DrawerItem(label: String, selected: Boolean, onClick: () -> Unit) {
-    Text(
-        label, fontSize = 17.sp, fontFamily = Tk.Serif,
-        fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
-        color = if (selected) C.ClayDeep else C.Ink,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(Tk.R.Pill)
-            .background(if (selected) C.Sand else Color.Transparent)
-            .clickable { onClick() }.padding(horizontal = 16.dp, vertical = 14.dp)
-    )
+    Column(Modifier.fillMaxWidth().clip(Tk.R.Field).clickable { onClick() }.padding(horizontal = 16.dp, vertical = 11.dp)) {
+        Text(
+            label, style = if (selected) Tk.T.screen.copy(fontSize = 19.sp) else Tk.T.screen.copy(fontSize = 19.sp, fontWeight = FontWeight.Normal, fontStyle = Tk.AsideStyle),
+            color = if (selected) C.Ink else C.Soft
+        )
+        Spacer(Modifier.height(3.dp))
+        if (selected) Squiggle(34.dp) else Spacer(Modifier.height(6.dp))
+    }
 }
 
 @Composable
@@ -220,7 +220,7 @@ fun Home(onAdd: () -> Unit, onMenu: () -> Unit, onFocus: () -> Unit = {}, poemsO
         ) {
             val topKeys = listOf("menu", "focus", "add").filter { Look.pos(it).startsWith("t") }
             Spacer(Modifier.height(if (topKeys.isEmpty()) 12.dp else (12 + 42 * topKeys.maxOf { Look.scale(it) } + 14).dp))
-            Text(date, fontSize = 13.sp, color = C.Faint, letterSpacing = 0.6.sp)
+            CapsLabel(date)
             GreetingArea(poemsOn)
             val beds = remember(tick) { Store.bedsActive(c).filter { it.on } }
             if (beds.isNotEmpty()) Row {
@@ -238,54 +238,67 @@ fun Home(onAdd: () -> Unit, onMenu: () -> Unit, onFocus: () -> Unit = {}, poemsO
             }
 
 
-            Spacer(Modifier.height(18.dp))
-            // 首页额度：天空卡片，白字落在左下空着的蓝天上
-            SkyCard(Modifier.fillMaxWidth()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Ring(if (total == 0) 0f else used.toFloat() / total, track = Color.White.copy(alpha = 0.22f), fill = C.Gold) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(if (total == 0) "—" else "$left", fontSize = 40.sp, fontWeight = FontWeight.Normal, fontFamily = Tk.Serif, color = Tk.OnSky, lineHeight = 42.sp, style = Tk.SkyText)
-                            Text(tr("分钟可用"), fontSize = 12.sp, color = Tk.OnSkySoft, style = Tk.SkyText)
-                        }
+            Spacer(Modifier.height(22.dp))
+            // 首页额度：「正在进行」的英雄贴纸——左边歪着的盘子，右边绿点状态、粗衬线标题、斜体旁白、细进度条；顶边挂一条书签
+            val frac = if (total == 0) 0f else used.toFloat() / total
+            Box(Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp).sticker().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val doy = remember { java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR) }
+                    Plate(84.dp, Tk.plate(0), tilt = -3f, serial = "No. $doy") {
+                        PenDoodle(Doodle.HOURGLASS, 52.dp, Modifier.padding(top = 18.dp), spot = left > 0, garnish = false, fill = Tk.P.sheet)
                     }
-                    Spacer(Modifier.width(18.dp))
-                    Column {
-                        if (total == 0) {
-                            Text(tr("还没有守护的应用"), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = Tk.OnSky, style = Tk.SkyText)
-                            Text(tr("点右下角，给常刷的应用留点白"), fontSize = 13.5.sp, color = Tk.OnSkySoft, style = Tk.SkyText, modifier = Modifier.padding(top = 6.dp), lineHeight = 20.sp)
-                        } else {
-                            Text(tr("今天已用 {0} 分钟", used), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = Tk.OnSky, style = Tk.SkyText)
-                            Text(
-                                tr("总额度 {0} 分钟\n", total) + when {
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f).heightIn(min = 112.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                        Column {
+                            LiveDot(if (on) tr("留白守护中") else tr("守护未开启"), on = on)
+                            Spacer(Modifier.height(6.dp))
+                            if (total == 0) {
+                                Text(tr("还没有守护的应用"), style = Tk.T.screen.copy(fontSize = 20.sp), color = C.Ink)
+                                Aside(tr("点右下角，给常刷的应用留点白"), Modifier.padding(top = 4.dp))
+                            } else {
+                                Text(tr("今天已用 {0} 分钟", used), style = Tk.T.screen.copy(fontSize = 20.sp), color = C.Ink)
+                                Aside(when {
                                     left == 0 -> tr("今天辛苦啦，好好休息")
                                     used * 2 < total -> tr("节奏很好，继续保持")
                                     else -> tr("慢一点，留些时间给自己")
-                                },
-                                fontSize = 13.5.sp, color = Tk.OnSkySoft, lineHeight = 20.sp, style = Tk.SkyText, modifier = Modifier.padding(top = 6.dp)
-                            )
+                                }, Modifier.padding(top = 4.dp))
+                            }
+                        }
+                        Column(Modifier.padding(top = 12.dp)) {
+                            Row(verticalAlignment = Alignment.Bottom) {
+                                CapsLabel(tr("总额度 {0} 分钟\n", total).trim(), Modifier.weight(1f), maxLines = 1)
+                                Text("${(frac * 100).toInt()}%", style = Tk.T.small, color = C.Ink)
+                            }
+                            Spacer(Modifier.height(6.dp))
+                            SoftBar(frac, left == 0 && total > 0)
                         }
                     }
                 }
+                Ribbon(Modifier.align(Alignment.TopEnd).padding(end = 22.dp))
             }
+            // 三个数：可用 / 已用 / 总额度
+            FigureStrip(listOf(
+                (if (total == 0) "—" else "$left") to tr("分钟可用"),
+                "$used" to tr("已用分钟"),
+                "$total" to tr("总额度（分钟）")
+            ), Modifier.padding(top = 22.dp))
 
             if (rows.isNotEmpty()) {
-                Row(Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 10.dp), verticalAlignment = Alignment.Bottom) {
-                    Text(tr("守护中的应用"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.weight(1f))
-                    Text(tr("0:00 自动重置"), fontSize = 12.sp, color = C.Faint)
-                }
-                SoftCard(Modifier.fillMaxWidth()) {
+                SectionHead(tr("守护中的应用"), Modifier.padding(top = 26.dp, bottom = 6.dp), caps = tr("0:00 自动重置"))
+                Column(Modifier.fillMaxWidth()) {
                     rows.forEachIndexed { i, r ->
                         val app = remember(r.pkg) { Apps.info(c, r.pkg) }
                         Row(
                             Modifier.fillMaxWidth().clip(Tk.R.Field).clickable { editing = r.pkg }
-                                .padding(vertical = 6.dp)
+                                .padding(vertical = 10.dp)
                         ) {
-                            AppIcon(app)
+                            // 行首的小盘子：盘子底色轮换，上面放应用自己的图标
+                            Plate(40.dp, Tk.plate(i), Modifier.padding(top = 2.dp)) { AppIcon(app, 26.dp) }
                             Spacer(Modifier.width(14.dp))
                             Column(Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.Bottom) {
-                                    Text(app.label, fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.weight(1f), maxLines = 1)
-                                    Text(tr("{0} / {1} 分钟", r.usedMin, r.limit), fontSize = 13.sp, color = C.Soft)
+                                    Text(app.label, style = Tk.T.rowTitle, color = C.Ink, modifier = Modifier.weight(1f), maxLines = 1)
+                                    Text(tr("{0} / {1} 分钟", r.usedMin, r.limit), style = Tk.T.meta, color = C.Soft)
                                 }
                                 Spacer(Modifier.height(9.dp))
                                 SoftBar(r.frac, r.done)
@@ -301,7 +314,7 @@ fun Home(onAdd: () -> Unit, onMenu: () -> Unit, onFocus: () -> Unit = {}, poemsO
                                 }
                             }
                         }
-                        if (i != rows.lastIndex) Spacer(Modifier.height(8.dp))
+                        if (i != rows.lastIndex) Hairline(Modifier.padding(start = 54.dp))
                     }
                 }
             }
@@ -309,7 +322,7 @@ fun Home(onAdd: () -> Unit, onMenu: () -> Unit, onFocus: () -> Unit = {}, poemsO
             if (on && rows.isNotEmpty()) {
                 Text(
                     tr("今天只能改得更严：调低立刻生效；调高、移除要等明天 0:00。"),
-                    fontSize = 12.sp, color = C.Faint, lineHeight = 18.sp,
+                    fontSize = 12.5.sp, color = C.Faint, lineHeight = 18.sp, fontFamily = Tk.Serif, fontStyle = Tk.AsideStyle,
                     modifier = Modifier.padding(top = 14.dp, start = 4.dp, end = 4.dp)
                 )
             }
@@ -332,9 +345,9 @@ fun Home(onAdd: () -> Unit, onMenu: () -> Unit, onFocus: () -> Unit = {}, poemsO
                     else -> {
                         val s = Look.scale("add")
                         Box(
-                            Modifier.shadow(Tk.E.capsule, Tk.R.Pill, ambientColor = Tk.ShadowPaper, spotColor = Tk.ShadowPaper).clip(Tk.R.Pill).background(Look.keyBg("add")).clickable { onAdd() }
-                                .padding(horizontal = (22 * s).dp, vertical = (15 * s).dp)
-                        ) { Text(Look.label("add", tr("＋ 添加应用")), color = Look.keyFg("add"), fontSize = (15 * s).sp, fontWeight = FontWeight.Medium) }
+                            Modifier.shadow(Tk.E.sticker, Tk.R.Pill, ambientColor = Tk.ShadowWarm, spotColor = Tk.ShadowWarm).clip(Tk.R.Pill).background(Look.keyBg("add")).clickable { onAdd() }
+                                .padding(horizontal = (22 * s).dp, vertical = (16 * s).dp)
+                        ) { Text(Look.label("add", tr("＋ 添加应用")), color = Look.keyFg("add"), style = Tk.T.button, fontSize = (16 * s).sp) }
                     }
                 }
             }
@@ -354,7 +367,7 @@ fun FlowRowLite(content: @Composable RowScope.() -> Unit) {
 fun UsageGuide() {
     val c = LocalContext.current
     SoftCard(Modifier.fillMaxWidth()) {
-        Text(tr("先让留白看见你的使用时长"), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+        Text(tr("先让留白看见你的使用时长"), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
         Text(
             tr("打开「使用情况访问权限」，留白就能读到今天每个应用真实用了多久，和系统自带的屏幕使用时间是同一份数据，装之前用掉的也会算上。"),
             fontSize = 13.sp, color = C.Soft, lineHeight = 20.sp, modifier = Modifier.padding(top = 6.dp)
@@ -387,7 +400,7 @@ fun KeepTip(force: Boolean = false) {
     val notifAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { startPair() }
     if (hide || done) return
     SoftCard(Modifier.fillMaxWidth()) {
-        Text(tr("锁屏后留白总被关掉？"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+        Text(tr("锁屏后留白总被关掉？"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
         if (!WAdb.supported()) {
             Text(tr("允许它自启动、电池设成不限制、在最近任务里给它上把锁，就能少被关掉。"),
                 fontSize = 13.sp, color = C.Soft, lineHeight = 20.sp, modifier = Modifier.padding(top = 6.dp))
@@ -436,7 +449,7 @@ fun LockTip(force: Boolean = false, onResult: () -> Unit = {}) {
     }
     if (hide) return
     SoftCard(Modifier.fillMaxWidth()) {
-        Text(tr("给留白加一把卸载锁"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+        Text(tr("给留白加一把卸载锁"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
         Text(tr("开启后，长按图标或在应用信息里都不能直接卸载。真想卸载，在留白里连点 10 次「确定」，锁会自己解开；今天不再守护任何应用时也会自动解开。"),
             fontSize = 13.sp, color = C.Soft, lineHeight = 20.sp, modifier = Modifier.padding(top = 6.dp))
         Spacer(Modifier.height(12.dp))
@@ -460,7 +473,7 @@ fun LockTip(force: Boolean = false, onResult: () -> Unit = {}) {
 fun SetupGuide() {
     val c = LocalContext.current
     SoftCard(Modifier.fillMaxWidth()) {
-        Text(tr("让留白陪着你"), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+        Text(tr("让留白陪着你"), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
         Text(
             tr("打开「无障碍」，留白才知道你此刻在用什么。它只看应用名字，不看内容，也不会上传。"),
             fontSize = 13.sp, color = C.Soft, lineHeight = 20.sp, modifier = Modifier.padding(top = 6.dp)
@@ -508,12 +521,12 @@ fun EditSheet(pkg: String, onClose: () -> Unit) {
                 AppIcon(app)
                 Spacer(Modifier.width(14.dp))
                 Column {
-                    Text(app.label, fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+                    Text(app.label, fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
                     Text(tr("今天已用 {0} 分钟 · 今天的额度 {1} 分钟", usedMin, today), fontSize = 13.sp, color = C.Soft)
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 24.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Bottom) {
-                Text("$n", fontSize = 56.sp, fontWeight = FontWeight.Normal, fontFamily = Tk.Serif, color = C.Clay)
+                Text("$n", fontSize = 56.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Num, color = C.Clay)
                 Text(tr(" 分钟 / 天"), fontSize = 18.sp, color = C.Soft, modifier = Modifier.padding(bottom = 12.dp))
             }
             MinuteSlider(v) { v = it }
@@ -577,13 +590,10 @@ fun Picker(onBack: () -> Unit, onNext: (List<AppInfo>) -> Unit) {
     val sel = remember { mutableStateListOf<String>() }
 
     Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 22.dp)) {
-        Text(tr("‹ 返回"), fontSize = 15.sp, color = C.Soft, modifier = Modifier.padding(top = 14.dp).clip(Tk.R.Field).clickable { onBack() }.padding(vertical = 4.dp))
-        Text(tr("想给谁留点白？"), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 10.dp))
-        Text(tr("选好应用，再给它一个每天的时长"), fontSize = 14.sp, color = C.Soft, modifier = Modifier.padding(top = 4.dp))
-        Box(Modifier.padding(top = 14.dp).fillMaxWidth().clip(Tk.R.Field).background(C.Sand).padding(horizontal = 16.dp, vertical = 13.dp)) {
-            if (q.isEmpty()) Text(tr("搜索应用"), fontSize = 14.sp, color = C.Faint)
-            BasicTextField(q, { q = it }, singleLine = true, textStyle = TextStyle(fontSize = 14.sp, color = C.Ink), modifier = Modifier.fillMaxWidth())
-        }
+        RoundKey(Modifier.padding(top = 12.dp), size = 40.dp, onClick = onBack) { Text("‹", fontSize = 24.sp, color = C.Ink, modifier = Modifier.offset(y = (-2).dp)) }
+        PageTitle(tr("想给谁留点白？"), Doodle.PHONE, Modifier.padding(top = 10.dp))
+        Text(tr("选好应用，再给它一个每天的时长"), fontSize = 14.sp, color = C.Soft, fontFamily = Tk.Serif, fontStyle = Tk.AsideStyle, modifier = Modifier.padding(top = 4.dp))
+        AppSearchBox(q, { q = it }, Modifier.padding(top = 14.dp))
         val list = apps
         if (list == null) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = C.Clay) }
@@ -600,16 +610,12 @@ fun Picker(onBack: () -> Unit, onNext: (List<AppInfo>) -> Unit) {
                         AppIcon(a)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(a.label, fontSize = 16.sp, color = if (done) C.Faint else C.Ink)
+                            Text(a.label, style = Tk.T.rowTitle, color = if (done) C.Faint else C.Ink)
                             if (done) Text(tr("已在守护"), fontSize = 12.sp, color = C.SageInk)
                         }
-                        Box(
-                            Modifier.size(24.dp).clip(CircleShape)
-                                .then(if (on || done) Modifier.background(if (done) C.ClayPale else C.Clay) else Modifier.border(2.dp, C.Placeholder, CircleShape)),
-                            contentAlignment = Alignment.Center
-                        ) { if (on || done) Text("✓", color = if (done) C.Clay else C.OnInk, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                        StepMark(done = on, now = done, size = 24.dp)
                     }
-                    HorizontalDivider(color = C.Track)
+                    Hairline(Modifier.padding(start = 64.dp))
                 }
             }
         }
@@ -625,17 +631,17 @@ fun Setup(apps: List<AppInfo>, onBack: () -> Unit, onDone: () -> Unit) {
     val c = LocalContext.current
     val mins = remember { mutableStateMapOf<String, Float>().apply { apps.forEach { put(it.pkg, 30f) } } }
     Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 22.dp)) {
-        Text(tr("‹ 返回"), fontSize = 15.sp, color = C.Soft, modifier = Modifier.padding(top = 14.dp).clip(Tk.R.Field).clickable { onBack() }.padding(vertical = 4.dp))
-        Text(tr("每天给它们多久？"), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 10.dp))
-        Text(tr("保存后立刻生效。之后点首页的应用，可以改成限定时段、单次限时、打开前停一下等方式。"), fontSize = 14.sp, color = C.Soft, lineHeight = 21.sp, modifier = Modifier.padding(top = 4.dp))
+        RoundKey(Modifier.padding(top = 12.dp), size = 40.dp, onClick = onBack) { Text("‹", fontSize = 24.sp, color = C.Ink, modifier = Modifier.offset(y = (-2).dp)) }
+        PageTitle(tr("每天给它们多久？"), Doodle.HOURGLASS, Modifier.padding(top = 10.dp))
+        Text(tr("保存后立刻生效。之后点首页的应用，可以改成限定时段、单次限时、打开前停一下等方式。"), fontSize = 14.sp, color = C.Soft, fontFamily = Tk.Serif, fontStyle = Tk.AsideStyle, lineHeight = 21.sp, modifier = Modifier.padding(top = 4.dp))
         LazyColumn(Modifier.weight(1f).padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(apps, key = { it.pkg }) { a ->
                 SoftCard(Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         AppIcon(a, 40.dp)
                         Spacer(Modifier.width(12.dp))
-                        Text(a.label, fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.weight(1f))
-                        Text("${mins[a.pkg]!!.toInt()}", fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Clay)
+                        Text(a.label, fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.weight(1f))
+                        Text("${mins[a.pkg]!!.toInt()}", fontSize = 31.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Num, color = C.Clay)
                         Text(tr(" 分钟"), fontSize = 14.sp, color = C.Soft)
                     }
                     MinuteSlider(mins[a.pkg]!!) { mins[a.pkg] = it }
@@ -669,7 +675,8 @@ fun Gear(color: Color, size: androidx.compose.ui.unit.Dp = 22.dp) {
             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
         path.close()
-        drawPath(path, color)
-        drawCircle(Color.White, radius = this.size.minDimension * 0.14f, center = androidx.compose.ui.geometry.Offset(cx, cy))
+        val sw = this.size.minDimension * 0.075f
+        drawPath(path, color, style = androidx.compose.ui.graphics.drawscope.Stroke(sw, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        drawCircle(color, radius = this.size.minDimension * 0.13f, center = androidx.compose.ui.geometry.Offset(cx, cy), style = androidx.compose.ui.graphics.drawscope.Stroke(sw))
     }
 }

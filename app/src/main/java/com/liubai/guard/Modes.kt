@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -28,34 +29,26 @@ import kotlinx.coroutines.withContext
 
 // ---------------- 通用小组件 ----------------
 
+/** 分页 / 选项：DESIGN.md 的文字页签。放不下就换行，不裁切。 */
 @Composable
 fun Segments(options: List<String>, sel: Int, onSel: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(Tk.R.Field).background(C.Sand).padding(4.dp)) {
-        options.forEachIndexed { i, t ->
-            val on = i == sel
-            Box(
-                Modifier.weight(1f).clip(Tk.R.Field).background(if (on) C.Card else Color.Transparent)
-                    .clickable { onSel(i) }.padding(vertical = 9.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(t, fontSize = 13.sp, color = if (on) C.ClayDeep else C.Soft, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
-            }
-        }
+    FlowRowLite {
+        options.forEachIndexed { i, t -> TextTab(t, i == sel, Modifier.padding(end = 16.dp)) { onSel(i) } }
     }
 }
 
 @Composable
 fun SectionTitle(t: String, sub: String? = null) {
-    Text(t, fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 22.dp))
-    if (sub != null) Text(sub, fontSize = 12.sp, color = C.Faint, lineHeight = 18.sp, modifier = Modifier.padding(top = 3.dp, bottom = 8.dp))
-    else Spacer(Modifier.height(8.dp))
+    Text(t, style = Tk.T.section, color = C.Ink, modifier = Modifier.padding(top = 26.dp))
+    if (sub != null) Aside(sub, Modifier.padding(top = 3.dp, bottom = 10.dp), size = 13.sp)
+    else Spacer(Modifier.height(10.dp))
 }
 
 @Composable
 fun StepSlider(label: String, value: Int, range: IntRange, step: Int, unit: String, fmt: (Int) -> String = { "$it" }, onChange: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.Bottom) {
-        Text(label, fontSize = 13.sp, color = C.Soft, modifier = Modifier.weight(1f))
-        Text(fmt(value), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Clay)
+        CapsLabel(label, Modifier.weight(1f))
+        Text(fmt(value), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Num, color = C.Clay)
         if (unit.isNotEmpty()) Text(" $unit", fontSize = 13.sp, color = C.Soft, modifier = Modifier.padding(bottom = 2.dp))
     }
     Slider(
@@ -82,33 +75,43 @@ fun FreeMinutes(label: String, value: Int, onChange: (Int) -> Unit) {
             },
             singleLine = true,
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
-            textStyle = TextStyle(fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Clay, textAlign = androidx.compose.ui.text.style.TextAlign.Center),
-            modifier = Modifier.width(76.dp).clip(Tk.R.Field).background(C.ClayPale).padding(vertical = 6.dp)
+            textStyle = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Num, color = C.Clay, textAlign = androidx.compose.ui.text.style.TextAlign.Center),
+            modifier = Modifier.width(76.dp).drawBehind { drawLine(C.Ink, androidx.compose.ui.geometry.Offset(0f, size.height), androidx.compose.ui.geometry.Offset(size.width, size.height), 1.5.dp.toPx()) }.padding(vertical = 6.dp)
         )
         Text("+", fontSize = 22.sp, color = C.Clay, modifier = Modifier.clip(CircleShape).clickable { onChange(value + 1) }.padding(horizontal = 14.dp, vertical = 4.dp))
         Text(tr("分钟"), fontSize = 13.sp, color = C.Soft)
     }
 }
 
+/** 说明小便签：发丝边的 14 圆角块，斜体字；warm = 提醒，前面一颗黄油色「当前」标记。 */
 @Composable
 fun Note(t: String, warm: Boolean = false) {
-    Text(
-        t, fontSize = 13.sp, color = if (warm) C.ClayDeep else C.Clay, lineHeight = 21.sp,
-        modifier = Modifier.padding(top = 14.dp).fillMaxWidth().clip(Tk.R.Field)
-            .background(if (warm) C.ClayPale else C.Sand).padding(horizontal = 14.dp, vertical = 12.dp)
-    )
+    Row(
+        Modifier.padding(top = 14.dp).fillMaxWidth().clip(Tk.R.Note).border(Tk.E.hairline, if (warm) Tk.P.ink.copy(alpha = 0.5f) else C.Hair, Tk.R.Note)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+    ) {
+        if (warm) { Box(Modifier.padding(top = 5.dp).size(9.dp).clip(CircleShape).background(Tk.P.butter).border(1.dp, Tk.P.ink, CircleShape)); Spacer(Modifier.width(10.dp)) }
+        Text(t, fontSize = 13.5.sp, color = if (warm) C.Ink else C.ClayDeep, lineHeight = 21.sp, fontFamily = Tk.Serif, fontStyle = Tk.AsideStyle)
+    }
 }
 
 @Composable
 fun Toggle(label: String, sub: String, on: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(label, fontSize = 14.sp, color = C.Ink, fontWeight = FontWeight.SemiBold)
-            Text(sub, fontSize = 12.sp, color = C.Faint, lineHeight = 17.sp)
+            Text(label, style = Tk.T.rowTitle, color = C.Ink)
+            Aside(sub, size = 12.5.sp)
         }
-        Switch(on, onChange, colors = SwitchDefaults.colors(checkedTrackColor = C.Clay, checkedThumbColor = Color.White, uncheckedTrackColor = C.Track, uncheckedBorderColor = C.Track))
+        Switch(on, onChange, colors = LiubaiSwitch())
     }
 }
+
+/** 开关：开 = 墨色轨道 + 纸色圆钮；关 = 纸色轨道 + 墨线边。 */
+@Composable
+fun LiubaiSwitch() = SwitchDefaults.colors(
+    checkedTrackColor = C.Clay, checkedThumbColor = Tk.P.paper, checkedBorderColor = C.Clay,
+    uncheckedTrackColor = Tk.P.paper, uncheckedThumbColor = Tk.P.secondary, uncheckedBorderColor = Tk.P.secondary
+)
 
 // ---------------- 守护方式（编辑面板里用） ----------------
 
@@ -169,12 +172,12 @@ fun GroupsScreen() {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
             Spacer(Modifier.height(8.dp))
-            Text(tr("分组额度"), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
-            Text(tr("几个应用共用一份时间，比如抖音、快手、小红书一天一共 1 小时。"), fontSize = 14.sp, color = C.Soft, lineHeight = 21.sp, modifier = Modifier.padding(top = 4.dp))
+            PageTitle(tr("分组额度"), Doodle.HOURGLASS)
+            Text(tr("几个应用共用一份时间，比如抖音、快手、小红书一天一共 1 小时。"), fontSize = 14.sp, color = C.Soft, fontFamily = Tk.Serif, fontStyle = Tk.AsideStyle, lineHeight = 21.sp, modifier = Modifier.padding(top = 4.dp))
             Spacer(Modifier.height(16.dp))
             if (active.isEmpty()) {
                 SoftCard(Modifier.fillMaxWidth()) {
-                    Text(tr("还没有分组"), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+                    Text(tr("还没有分组"), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
                     Text(tr("把同一类应用放一起，换着刷也逃不掉。"), fontSize = 13.sp, color = C.Soft, modifier = Modifier.padding(top = 6.dp))
                 }
             }
@@ -183,7 +186,7 @@ fun GroupsScreen() {
                 val d = desired[g.id]
                 SoftCard(Modifier.fillMaxWidth().padding(bottom = 12.dp).clickable { editing = d ?: g }) {
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text(g.name, fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.weight(1f))
+                        Text(g.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.weight(1f))
                         Text(tr("{0} / {1} 分钟", usedMin.coerceAtMost(g.min), g.min), fontSize = 13.sp, color = C.Soft)
                     }
                     Row(Modifier.padding(top = 10.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -225,7 +228,7 @@ fun GroupSheet(start: Group, onClose: () -> Unit) {
 
     ModalBottomSheet(onDismissRequest = onClose, sheetState = state, containerColor = C.Card) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp).navigationBarsPadding()) {
-            Text(if (isNew) tr("新建分组") else tr("编辑分组"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+            Text(if (isNew) tr("新建分组") else tr("编辑分组"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
             Box(Modifier.padding(top = 12.dp).fillMaxWidth().clip(Tk.R.Field).background(C.Sand).padding(horizontal = 14.dp, vertical = 12.dp)) {
                 if (name.isEmpty()) Text(tr("分组名字"), fontSize = 14.sp, color = C.Faint)
                 BasicTextField(name, { name = it.take(12) }, singleLine = true, textStyle = TextStyle(fontSize = 14.sp, color = C.Ink), modifier = Modifier.fillMaxWidth())
@@ -285,7 +288,7 @@ fun GroupSheet(start: Group, onClose: () -> Unit) {
 fun BedScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
         Spacer(Modifier.height(8.dp))
-        Text(tr("睡眠守护"), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+        PageTitle(tr("睡眠守护"), Doodle.MOON)
         Spacer(Modifier.height(16.dp))
         BedCard()
     }
@@ -308,7 +311,7 @@ fun BedCard() {
             val b = want[i]
             val act = today.firstOrNull { it.id == b.id }
             SoftCard(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-                if (b.id == Bed.MAIN) Text(tr("睡前"), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+                if (b.id == Bed.MAIN) Text(tr("睡前"), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
                 else Box(Modifier.fillMaxWidth().clip(Tk.R.Field).background(C.Sand).padding(horizontal = 14.dp, vertical = 12.dp)) {
                     if (b.name.isEmpty()) Text(tr("名字，比如 午睡"), fontSize = 14.sp, color = C.Faint)
                     BasicTextField(b.name, { want[i] = want[i].copy(name = it.take(12)); saved = null }, singleLine = true,

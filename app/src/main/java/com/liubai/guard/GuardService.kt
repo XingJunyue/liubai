@@ -623,8 +623,8 @@ class GuardService : AccessibilityService() {
                 if (old != null) wm.updateViewLayout(old, lp) else {
                     val tv = android.widget.TextView(this).apply {
                         text = tr("{0} 已到点，这一块先盖住了", try { Apps.info(this@GuardService, p).label } catch (x: Exception) { p })
-                        setTextColor(0xFFFFFFFF.toInt()); textSize = 14f; gravity = android.view.Gravity.CENTER
-                        setBackgroundColor(0xFF1F5A99.toInt()); setPadding(24, 24, 24, 24)
+                        setTextColor(Look.argb(Tk.P.paper)); textSize = 14f; gravity = android.view.Gravity.CENTER
+                        setBackgroundColor(Look.argb(Tk.P.ink)); setPadding(24, 24, 24, 24)
                         setOnTouchListener { _, _ -> true }
                     }
                     wm.addView(tv, lp); floatViews[id] = tv

@@ -46,6 +46,9 @@ object Tour {
 
     /** 新版本在最前面加。id 一旦发出去就不要改（用来记「看过没有」）。 */
     val WHATS_NEW = listOf(
+        Release("butter-ui", listOf(
+            TourPage("黄", "新外观：奶油纸与钢笔画", "留白换成了手账的样子：奶油色纸面、粗衬线标题、带排线和黄油色印块的钢笔小画，正在进行的事贴在一张微微歪着的贴纸上。功能和设置都没变；「外观」页里你改过的背景和按钮照样生效，点「全部恢复默认」就是新样式。", "look"),
+        )),
         Release("cumulus-ui", listOf(
             TourPage("云", "新外观：蓝天与纸面", "留白换上了蓝天、积云和奶油色纸面的新样子：首页的额度在一片蓝天里，被拦住、停一下时也会看到天空。功能和设置都没变；「外观」页里你改过的背景和按钮照样生效，点「全部恢复默认」就是新样式。", "look"),
         )),
@@ -162,30 +165,30 @@ fun TourHost() {
     val pg = pages[i.coerceIn(0, pages.size - 1)]
     BackHandler { if (i > 0) i-- else Tour.done(c, which) }
     Box(Modifier.fillMaxSize().background(Tk.Scrim).clickable(enabled = true, onClick = {}), contentAlignment = Alignment.Center) {
-        Column(Modifier.padding(24.dp).widthIn(max = 420.dp).fillMaxWidth().clip(Tk.R.Card).background(C.Cream).border(Tk.E.hairline, C.Hair, Tk.R.Card).padding(Tk.S.cardPad)) {
+        Column(Modifier.padding(24.dp).widthIn(max = 420.dp).fillMaxWidth().sticker().padding(Tk.S.cardPad + 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (which == "new") tr("这个版本的新功能") else tr("新手教程"), fontSize = 12.sp, color = C.Faint, modifier = Modifier.weight(1f))
+                CapsLabel(if (which == "new") tr("这个版本的新功能") else tr("新手教程"), Modifier.weight(1f))
                 Text(tr("跳过"), fontSize = 13.sp, color = C.Soft, modifier = Modifier.clip(Tk.R.Field).clickable { Tour.done(c, which) }.padding(horizontal = 10.dp, vertical = 6.dp))
             }
             Box(Modifier.padding(top = 14.dp)) {
-                SlabTile(52.dp, tilt = 8f, mini = true) {
-                    Text(if (Tr.cjk) pg.mark else "${i + 1}", fontSize = 24.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.ClayDeep)
+                Plate(46.dp, Tk.plate(i), tilt = -3f) {
+                    Text(if (Tr.cjk) pg.mark else "${i + 1}", fontSize = 22.sp, fontWeight = FontWeight.Bold, fontFamily = if (Tr.cjk) Tk.Serif else Tk.Num, color = C.Ink)
                 }
             }
-            Text(tr(pg.title), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 14.dp))
-            Text(tr(pg.body), fontSize = 14.sp, color = C.Soft, lineHeight = 21.sp, modifier = Modifier.padding(top = 8.dp))
+            Text(tr(pg.title), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 14.dp))
+            Aside(tr(pg.body), Modifier.padding(top = 8.dp), size = 14.sp)
             pg.open?.let { o ->
                 Text(tr("去看看 ›"), fontSize = 13.sp, color = C.ClayDeep, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(top = 10.dp).clip(Tk.R.Field).clickable { Tour.done(c, which); Nav.open.value = o }.padding(vertical = 6.dp, horizontal = 2.dp))
             }
             Row(Modifier.fillMaxWidth().padding(top = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    pages.indices.forEach { k -> Box(Modifier.size(if (k == i) 18.dp else 7.dp, 7.dp).clip(CircleShape).background(if (k == i) C.Clay else C.Track)) }
+                    pages.indices.forEach { k -> StepMark(done = k < i, now = k == i, size = 10.dp) }
                 }
                 if (i > 0) Text(tr("上一步"), fontSize = 14.sp, color = C.Soft, modifier = Modifier.clip(Tk.R.Field).clickable { i-- }.padding(horizontal = 12.dp, vertical = 10.dp))
                 val last = i == pages.size - 1
-                Text(if (last) tr("开始使用") else tr("下一步"), fontSize = 14.sp, color = C.OnInk, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
-                    modifier = Modifier.clip(Tk.R.Pill).background(C.Clay).clickable { if (last) Tour.done(c, which) else i++ }.padding(horizontal = 18.dp, vertical = 10.dp))
+                Text(if (last) tr("开始使用") else tr("下一步"), style = Tk.T.tab, color = C.OnInk, textAlign = TextAlign.Center,
+                    modifier = Modifier.clip(Tk.R.Pill).background(C.Clay).clickable { if (last) Tour.done(c, which) else i++ }.padding(horizontal = 20.dp, vertical = 12.dp))
             }
         }
     }

@@ -45,7 +45,7 @@ fun IcsLinkSheet(onGo: (String) -> Unit, onClose: () -> Unit) {
     var help by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = C.Card) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp).navigationBarsPadding().verticalScroll(rememberScrollState())) {
-            Text(tr("日历订阅链接"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+            Text(tr("日历订阅链接"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
             Text(tr("学校的课表或学习平台（Canvas、Moodle 等）里复制「日历订阅 / iCal」链接，贴在这里。只读取，不会改你的日历。"),
                 fontSize = 13.sp, color = C.Soft, lineHeight = 19.sp, modifier = Modifier.padding(top = 4.dp))
             Box(Modifier.padding(top = 14.dp).fillMaxWidth().clip(Tk.R.Field).background(C.Sand).padding(horizontal = 14.dp, vertical = 12.dp)) {

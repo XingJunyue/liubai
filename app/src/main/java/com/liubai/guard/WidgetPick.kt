@@ -34,7 +34,7 @@ fun WidgetScreen(onDone: (() -> Unit)? = null) {
     val sel = remember { mutableStateListOf<String>().apply { addAll(WidgetSel.get(c).filter { p -> apps.any { it.pkg == p } }) } }
     fun save() { WidgetSel.set(c, sel.toList()); Widgets.updateAll(c, force = true) }
     Column(Modifier.fillMaxSize()) {
-        Text(tr("小部件显示"), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+        PageTitle(tr("小部件显示"), Doodle.GRID)
         Text(
             tr("勾选的顺序就是桌面上的顺序：图标 4×1 放前 4 个，4×2 放前 8 个，进度列表放前 3 个，剩余圆环只算勾选的。一个都不选就自动显示全部。"),
             fontSize = 13.sp, color = C.Soft, lineHeight = 20.sp, modifier = Modifier.padding(top = 6.dp)

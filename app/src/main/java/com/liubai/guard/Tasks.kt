@@ -133,7 +133,7 @@ fun TaskSheet(onClose: () -> Unit) {
 
     ModalBottomSheet(onDismissRequest = onClose, sheetState = state, containerColor = C.Card) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp).navigationBarsPadding().verticalScroll(rememberScrollState())) {
-            Text(tr("这次专注做什么"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+            Text(tr("这次专注做什么"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
             FlowRowLite {
                 for (t in tags) {
                     val on = t == tag
@@ -154,7 +154,7 @@ fun TaskSheet(onClose: () -> Unit) {
             val mins = remember { Tasks.tagToday(c) }
             if (mins.isNotEmpty()) Text(tr("今天：") + mins.joinToString(if (Tr.cjk) "，" else ", ") { tr("{0} {1} 分钟", it.first, it.second) }, fontSize = 12.sp, color = C.Soft, modifier = Modifier.padding(top = 10.dp))
 
-            Text(tr("待办"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 20.dp, bottom = 6.dp))
+            Text(tr("待办"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 20.dp, bottom = 6.dp))
             Row(Modifier.fillMaxWidth().clip(Tk.R.Field).background(C.Sand).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
                     if (input.isEmpty()) Text(tr("写一件要做的事"), fontSize = 14.sp, color = C.Faint)
@@ -204,7 +204,7 @@ fun PlanEditor() {
     for (pl in plans) {
         Column(Modifier.padding(top = 10.dp).fillMaxWidth().clip(Tk.R.Field).background(C.Sand).padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(Rules.clock(pl.at), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = if (pl.on) C.Clay else C.Faint, modifier = Modifier.weight(1f))
+                Text(Rules.clock(pl.at), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = if (pl.on) C.Clay else C.Faint, modifier = Modifier.weight(1f))
                 Text("−", fontSize = 20.sp, color = C.Soft, modifier = Modifier.clip(CircleShape).clickable { save(plans.map { if (it.id == pl.id) it.copy(at = (it.at - 15 + 1440) % 1440) else it }) }.padding(horizontal = 10.dp))
                 Text("+", fontSize = 20.sp, color = C.Soft, modifier = Modifier.clip(CircleShape).clickable { save(plans.map { if (it.id == pl.id) it.copy(at = (it.at + 15) % 1440) else it }) }.padding(horizontal = 10.dp))
                 Text(tr("删除"), fontSize = 13.sp, color = C.Faint, modifier = Modifier.clickable { save(plans.filter { it.id != pl.id }) }.padding(start = 8.dp))

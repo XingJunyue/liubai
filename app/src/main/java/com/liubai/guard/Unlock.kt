@@ -53,14 +53,14 @@ class UnlockActivity : ComponentActivity() {
                 ) {
                     Spacer(Modifier.height(70.dp))
                     Sprout(72.dp, ring = true)
-                    Text(line, fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, textAlign = TextAlign.Center,
+                    Text(line, fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink, textAlign = TextAlign.Center,
                         lineHeight = 30.sp, modifier = Modifier.padding(top = 24.dp))
                     Text(
                         if (done) tr("离开这个页面后计时开始") else tr("连点 {0} 次「确定」才能继续，中途离开要重新数", Unlock.NEED),
                         fontSize = 13.sp, color = C.Soft, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp)
                     )
                     Spacer(Modifier.height(30.dp))
-                    Text("$n / ${Unlock.NEED}", fontSize = 40.sp, fontWeight = FontWeight.Normal, fontFamily = Tk.Serif, color = if (done) C.SageInk else C.Clay)
+                    Text("$n / ${Unlock.NEED}", fontSize = 40.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Num, color = if (done) C.SageInk else C.Clay)
                     LinearProgressIndicator(
                         progress = n / Unlock.NEED.toFloat(), color = C.Clay, trackColor = C.Track,
                         modifier = Modifier.fillMaxWidth().padding(top = 14.dp).height(8.dp).clip(RoundedCornerShape(4.dp))

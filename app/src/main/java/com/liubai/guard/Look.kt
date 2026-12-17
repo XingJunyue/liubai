@@ -22,6 +22,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -96,7 +97,7 @@ object Look {
     val CORNERS = listOf("tl" to tr("左上"), "tr" to tr("右上"), "bl" to tr("左下"), "br" to tr("右下"))
     fun pos(key: String) = str("p_$key", when (key) { "menu" -> "tl"; "focus" -> "tr"; else -> "br" })
     fun scale(key: String) = num("s_$key", 1f)
-    fun keyBg(key: String) = col("b_$key", if (key == "add") C.Clay else C.Card)
+    fun keyBg(key: String) = col("b_$key", if (key == "add") C.Clay else Tk.P.sticker)
     fun keyFg(key: String) = col("f_$key", if (key == "add") C.OnInk else C.Ink)
     fun hidden(key: String) = str("h_$key", "0") == "1"
 
@@ -119,11 +120,11 @@ object Look {
         "pb_下载并安装" to tr("下载并安装"), "pb_安装" to tr("安装"), "pb_复制诊断信息" to tr("复制诊断信息")
     )
 
-    /** 色板：前两行是 Cumulus Tile 的纸面 / 天空 / 墨色，后面保留几种常用色。 */
+    /** 色板：前两行是 Butter Hatch 的纸 / 墨 / 黄油 / 瓶绿，第三行是它的六种盘子底色，最后保留几种常用色。 */
     val SWATCH get() = listOf(
-        Tk.P.canvas, Tk.P.surface, Tk.P.tile, Tk.P.well, Tk.P.goldSoft, Tk.P.cloud, Tk.P.cloudShade, Tk.P.tileEdge,
-        Tk.P.ink, Tk.P.text, Tk.P.secondary, Tk.P.gold, Tk.P.skyTop, Tk.P.skyMid, Tk.P.skyDeep, Color(0xFF000000),
-        Color(0xFFE38B6D), Color(0xFF7FA88B), Color(0xFF9A7BB0), Color(0xFFF6E8EE)
+        Tk.P.paper, Tk.P.sheet, Tk.P.sticker, Tk.P.hairline, Tk.P.butter, Tk.P.ink, Tk.P.warmInk, Tk.P.secondary,
+        Tk.P.faint, Tk.P.green, Tk.P.brick, Tk.P.plates[0], Tk.P.plates[1], Tk.P.plates[2], Tk.P.plates[3], Tk.P.plates[4],
+        Tk.P.plates[5], Color(0xFF000000), Color(0xFFFFFFFF), Color(0xFF4F8FCB)
     )
 }
 
@@ -145,7 +146,7 @@ fun LookBackground(content: @Composable () -> Unit) {
 
 @Composable
 private fun LookTitle(t: String) =
-    Text(t, fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 20.dp, bottom = 10.dp, start = 4.dp))
+    SectionHead(t, Modifier.padding(top = 26.dp, bottom = 12.dp, start = 4.dp))
 
 @Composable
 private fun Small(t: String) = Text(t, fontSize = 13.sp, color = C.Soft, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
@@ -158,7 +159,7 @@ fun Swatches(cur: Color, onPick: (Color) -> Unit) {
             Row(Modifier.padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { s ->
                     Box(Modifier.size(30.dp).clip(CircleShape).background(s)
-                        .border(if (Look.argb(s) == Look.argb(cur)) 3.dp else 1.dp, if (Look.argb(s) == Look.argb(cur)) C.ClayDeep else C.Track, CircleShape)
+                        .border(if (Look.argb(s) == Look.argb(cur)) 3.dp else 1.dp, if (Look.argb(s) == Look.argb(cur)) C.Ink else C.Track, CircleShape)
                         .clickable { onPick(s) })
                 }
             }
@@ -169,21 +170,18 @@ fun Swatches(cur: Color, onPick: (Color) -> Unit) {
                 hex = t.uppercase().filter { it in "0123456789ABCDEF" }.take(6)
                 if (hex.length == 6) onPick(Color(0xFF000000 or hex.toLong(16)))
             }, singleLine = true, textStyle = TextStyle(fontSize = 14.sp, color = C.Ink),
-                modifier = Modifier.width(90.dp).clip(Tk.R.Field).background(C.Sand).padding(horizontal = 10.dp, vertical = 8.dp))
+                modifier = Modifier.width(90.dp).drawBehind { drawLine(C.Ink, androidx.compose.ui.geometry.Offset(0f, size.height), androidx.compose.ui.geometry.Offset(size.width, size.height), 1.5.dp.toPx()) }.padding(horizontal = 4.dp, vertical = 8.dp))
             Spacer(Modifier.width(8.dp))
             Box(Modifier.size(24.dp).clip(CircleShape).background(cur).border(1.dp, C.Track, CircleShape))
         }
     }
 }
 
+/** 选项：DESIGN.md 的文字页签（选中粗字 + 波浪线，其余斜体灰字）。 */
 @Composable
 private fun Seg(opts: List<Pair<String, String>>, cur: String, onPick: (String) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        opts.forEach { (k, t) ->
-            Text(t, fontSize = 14.sp, color = if (k == cur) C.OnInk else C.Ink,
-                modifier = Modifier.clip(Tk.R.Pill).background(if (k == cur) C.Clay else C.Sand)
-                    .clickable { onPick(k) }.padding(horizontal = 14.dp, vertical = 8.dp))
-        }
+    FlowRowLite {
+        opts.forEach { (k, t) -> TextTab(t, k == cur, Modifier.padding(end = 14.dp)) { onPick(k) } }
     }
 }
 
@@ -201,7 +199,7 @@ private fun NameField(key: String, d: String) {
         BasicTextField(t, { t = it.take(16); Look.put("t_$key", t.ifBlank { null }) }, singleLine = true,
             textStyle = TextStyle(fontSize = 14.sp, color = C.Ink),
             decorationBox = { inner -> Box { if (t.isEmpty()) Text(d, fontSize = 14.sp, color = C.Faint); inner() } },
-            modifier = Modifier.weight(1f).clip(Tk.R.Field).background(C.Sand).padding(horizontal = 12.dp, vertical = 9.dp))
+            modifier = Modifier.weight(1f).drawBehind { drawLine(if (t.isEmpty()) C.Hair else C.Ink, androidx.compose.ui.geometry.Offset(0f, size.height), androidx.compose.ui.geometry.Offset(size.width, size.height), (if (t.isEmpty()) 1.dp else 1.5.dp).toPx()) }.padding(horizontal = 4.dp, vertical = 9.dp))
     }
 }
 
@@ -216,8 +214,7 @@ fun LookScreen() {
     var key by remember { mutableStateOf("focus") }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
-        Text(tr("外观"), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 14.dp))
-        Text(tr("背景和按键都能换成你喜欢的样子，按键做的事不变"), fontSize = 14.sp, color = C.Soft, modifier = Modifier.padding(top = 4.dp))
+        PageTitle(tr("外观"), Doodle.BRUSH, Modifier.padding(top = 14.dp), sub = tr("背景和按键都能换成你喜欢的样子，按键做的事不变"))
 
         LookTitle(tr("背景"))
         SoftCard(Modifier.fillMaxWidth()) {
@@ -261,8 +258,7 @@ fun LookScreen() {
             Look.NAMES.forEach { (k, d) -> NameField(k, d) }
         }
 
-        Text(tr("全部恢复默认"), fontSize = 14.sp, color = C.ClayDeep,
-            modifier = Modifier.padding(top = 22.dp, bottom = 40.dp).clip(Tk.R.Field).clickable { Look.resetAll(c) }.padding(horizontal = 12.dp, vertical = 8.dp))
+        TextLink(tr("全部恢复默认"), Modifier.padding(top = 22.dp, bottom = 40.dp).align(Alignment.CenterHorizontally)) { Look.resetAll(c) }
     }
 }
 

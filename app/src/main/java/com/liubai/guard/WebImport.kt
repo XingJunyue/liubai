@@ -122,8 +122,8 @@ private fun JwPicker(onClose: () -> Unit, onPick0: (String, String) -> Unit) {
     val onPick: (String, String, String) -> Unit = { name, k, u -> rememberJw(c, name, k, u); onPick0(k, u) }
     Column(Modifier.fillMaxSize().background(C.Cream)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("‹", fontSize = 28.sp, color = C.Ink, modifier = Modifier.clip(CircleShape).clickable { onClose() }.padding(horizontal = 14.dp))
-            Text(tr("从教务导入"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+            RoundKey(Modifier.padding(end = 10.dp), size = 40.dp, onClick = { onClose() }) { Text("‹", fontSize = 24.sp, color = C.Ink, modifier = Modifier.offset(y = (-2).dp)) }
+            Text(tr("从教务导入"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
         }
         Box(Modifier.padding(horizontal = 18.dp).fillMaxWidth().clip(Tk.R.Field).background(C.Card).padding(horizontal = 16.dp, vertical = 13.dp)) {
             if (q.isEmpty()) Text(tr("搜索学校或教务类型"), fontSize = 14.sp, color = C.Faint)
@@ -149,7 +149,7 @@ private fun JwPicker(onClose: () -> Unit, onPick0: (String, String) -> Unit) {
             if (neuHit(t)) {
                 Text(tr("学校"), fontSize = 13.sp, color = C.Faint, modifier = Modifier.padding(top = 18.dp, bottom = 6.dp, start = 4.dp))
                 Column(Modifier.fillMaxWidth().clip(Tk.R.Bubble).background(C.Card).padding(16.dp)) {
-                    Text(tr("东北大学"), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+                    Text(tr("东北大学"), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
                     Text(tr("金智新教务 · jwxt.neu.edu.cn · 统一身份认证登录"), fontSize = 12.sp, color = C.Faint, modifier = Modifier.padding(top = 2.dp))
                     Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Pill(tr("校园网直连"), true, Modifier.weight(1f)) { onPick("东北大学", "neu", NEU) }
@@ -299,7 +299,7 @@ private fun JwWeb(kind: String, start: String, onBack: () -> Unit, onParsed: (Li
 
     Column(Modifier.fillMaxSize().background(C.Cream)) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 10.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("‹", fontSize = 28.sp, color = C.Ink, modifier = Modifier.clip(CircleShape).clickable { onBack() }.padding(horizontal = 14.dp))
+            RoundKey(Modifier.padding(end = 10.dp), size = 40.dp, onClick = { onBack() }) { Text("‹", fontSize = 24.sp, color = C.Ink, modifier = Modifier.offset(y = (-2).dp)) }
             Box(Modifier.weight(1f).clip(Tk.R.Field).background(C.Card).padding(horizontal = 12.dp, vertical = 10.dp)) {
                 if (addr.isEmpty()) Text(tr("输入你们学校的教务网址"), fontSize = 13.sp, color = C.Faint, maxLines = 1)
                 BasicTextField(addr, { addr = it }, singleLine = true, textStyle = TextStyle(fontSize = 13.sp, color = C.Ink),
@@ -348,7 +348,7 @@ private fun JwWeb(kind: String, start: String, onBack: () -> Unit, onParsed: (Li
                 }
             }, onRelease = { it.stopLoading(); it.destroy() }, modifier = Modifier.fillMaxSize())
             if (start.isBlank() && progress == 0) Column(Modifier.fillMaxSize().background(C.Cream).padding(28.dp)) {
-                Text(tr("在上面输入教务系统的网址"), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+                Text(tr("在上面输入教务系统的网址"), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
                 Text(tr("比如 jwxt.xxx.edu.cn。登录后直接点下面的「导入课表」；读不到时再打开「我的课表」页面试试。"), fontSize = 13.sp, color = C.Soft, lineHeight = 20.sp, modifier = Modifier.padding(top = 6.dp))
             }
             // 底部：提示 + 导入按钮

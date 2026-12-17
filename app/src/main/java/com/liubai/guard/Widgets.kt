@@ -72,7 +72,7 @@ object Widgets {
             p.color = Tk.P.well.toArgb(); cv.drawArc(arc, 0f, 360f, false, p)
             val f = row.frac.coerceIn(0f, 1f)
             if (f > 0f) {
-                p.color = if (row.done) Tk.P.gold.toArgb() else Tk.P.ink.toArgb()
+                p.color = if (row.done) Tk.P.warmInk.toArgb() else Tk.P.ink.toArgb()
                 cv.drawArc(arc, -90f, 360f * f, false, p)
             }
             try {
