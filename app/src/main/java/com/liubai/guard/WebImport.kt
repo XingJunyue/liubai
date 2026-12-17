@@ -13,6 +13,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -172,8 +173,8 @@ private fun JwPicker(onClose: () -> Unit, onPick0: (String, String) -> Unit) {
                             Column(Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(sc.name, fontSize = 15.sp, color = C.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                                    if (sc.src == "s") Text(tr("有人适配过"), fontSize = 10.sp, color = C.SageInk,
-                                        modifier = Modifier.padding(start = 6.dp).clip(RoundedCornerShape(6.dp)).background(C.Sand).padding(horizontal = 5.dp, vertical = 1.dp))
+                                    if (sc.src == "s") Text(tr("有人适配过"), fontSize = 10.sp, color = C.Soft,
+                                        modifier = Modifier.padding(start = 6.dp).clip(Tk.R.Pill).border(Tk.E.hairline, C.Hair, Tk.R.Pill).padding(horizontal = 6.dp, vertical = 1.dp))
                                 }
                                 Text(tr(kn) + " · " + (android.net.Uri.parse(sc.url).host ?: sc.url), fontSize = 11.sp, color = C.Faint, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 // 手动核对过的学校带一句说明（网络要求、用哪个密码），数据本身是中文

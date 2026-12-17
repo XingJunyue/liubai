@@ -94,17 +94,17 @@ class BlockActivity : ComponentActivity() {
                         Spacer(Modifier.height(24.dp))
                         // 便签贴纸：三件小事，每件一张小钢笔画；右上角挂一支铅笔
                         Box(Modifier.fillMaxWidth()) {
-                            Column(Modifier.fillMaxWidth().padding(top = 10.dp, end = 6.dp).sticker(tilt = -1.4f, shape = Tk.R.Note).padding(horizontal = 18.dp, vertical = 10.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(top = 10.dp, end = 6.dp).sticker(tilt = -1.4f, shape = Tk.R.Note).padding(start = 18.dp, end = 30.dp, top = 10.dp, bottom = 10.dp)) {
                                 tips.forEachIndexed { i, (d, t) ->
                                     Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                                         PenDoodle(d, 34.dp, spot = i == 0, garnish = false)
                                         Spacer(Modifier.width(14.dp))
-                                        Text(t, style = Tk.T.rowTitle, color = C.Ink)
+                                        Text(t, style = Tk.T.rowTitle.copy(fontSize = 15.sp), color = C.Ink)
                                     }
                                     if (i != tips.lastIndex) Hairline(Modifier.padding(start = 48.dp))
                                 }
                             }
-                            PenDoodle(Doodle.PENCIL, 56.dp, Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-18).dp), garnish = false)
+                            PenDoodle(Doodle.PENCIL, 52.dp, Modifier.align(Alignment.TopEnd).offset(x = 10.dp, y = (-26).dp), garnish = false)
                         }
                         Spacer(Modifier.weight(1f))
                         // 紧急用一下：每周几次，等 20 秒，放行 5 分钟；专注、无敌模式、重要课不行

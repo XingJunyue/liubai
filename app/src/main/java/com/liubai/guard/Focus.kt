@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -624,9 +625,9 @@ private fun FocusSettings(idle: Boolean, strict: Boolean, onWhitelist: () -> Uni
                 },
                 singleLine = true,
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
-                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = C.Clay,
+                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Num, color = C.Clay,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center),
-                modifier = Modifier.width(56.dp).clip(Tk.R.Field).background(C.ClayPale).padding(vertical = 4.dp)
+                modifier = Modifier.width(56.dp).drawBehind { drawLine(C.Ink, Offset(0f, size.height), Offset(size.width, size.height), 1.5.dp.toPx()) }.padding(vertical = 4.dp)
             )
             Text(tr("分钟"), fontSize = 13.sp, color = C.Soft, modifier = Modifier.padding(start = 4.dp))
             Text("+", fontSize = 20.sp, color = C.Clay, modifier = Modifier.clip(CircleShape).clickable { onChange(value + 1) }.padding(horizontal = 12.dp, vertical = 2.dp))
@@ -845,13 +846,13 @@ private fun FlowRowDots(sq: List<Int>, pos: Int, live: Boolean) {
             val cur = i == pos
             val work = ph == Focus.WORK
             val col = when {
-                done -> if (work) C.Clay else C.SageInk
+                done -> if (work) C.Clay else Tk.P.plates[0]
                 cur -> if (work) C.ClayPale else C.Sand
                 else -> C.Track
             }
             Box(
                 Modifier.size(if (work) (if (cur && live) 11.dp else 9.dp) else 6.dp).clip(CircleShape).background(col)
-                    .then(if (cur) Modifier.border(1.dp, if (work) C.Clay else C.SageInk, CircleShape) else Modifier)
+                    .then(if (cur) Modifier.border(1.dp, if (work) C.Clay else Tk.P.plates[0], CircleShape) else Modifier)
             )
         }
         if (sq.size > 16) Text("…", fontSize = 12.sp, color = C.Faint)

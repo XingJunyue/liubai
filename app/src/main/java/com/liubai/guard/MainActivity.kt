@@ -611,7 +611,7 @@ fun Picker(onBack: () -> Unit, onNext: (List<AppInfo>) -> Unit) {
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text(a.label, style = Tk.T.rowTitle, color = if (done) C.Faint else C.Ink)
-                            if (done) Text(tr("已在守护"), fontSize = 12.sp, color = C.SageInk)
+                            if (done) Aside(tr("已在守护"), size = 12.5.sp)
                         }
                         StepMark(done = on, now = done, size = 24.dp)
                     }
