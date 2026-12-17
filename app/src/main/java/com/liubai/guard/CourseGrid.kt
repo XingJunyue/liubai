@@ -477,9 +477,9 @@ private fun WeekGrid(
             for (d in days) {
                 val day = monday + (d - 1)
                 val isToday = day == today
-                Column(Modifier.weight(1f).padding(horizontal = 2.dp).clip(Tk.R.Field).background(if (isToday) C.ClayPale else Color.Transparent)
+                Column(Modifier.weight(1f).padding(horizontal = 2.dp).clip(Tk.R.Field).then(if (isToday) Modifier.border(Tk.E.pen, C.Ink, Tk.R.Field) else Modifier)
                     .padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(dayLabel(d), fontSize = 12.sp, color = if (isToday) C.ClayDeep else C.Ink, fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+                    Text(dayLabel(d), fontSize = 12.sp, color = C.Ink, fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
                     Text(md(day).let { "${it.first}/${it.second}" }, fontSize = 10.sp, color = if (isToday) C.ClayDeep else C.Faint, maxLines = 1)
                 }
             }
@@ -500,12 +500,12 @@ private fun WeekGrid(
                 }) {
                     // 今天这一列淡淡地底色
                     val ti = days.indexOfFirst { monday + (it - 1) == today }
-                    if (ti >= 0) Box(Modifier.offset(x = leftW + colW * ti).width(colW).height(rowH * n).clip(Tk.R.Field).background(C.ClayPale.copy(alpha = 0.45f)))
+                    if (ti >= 0) Box(Modifier.offset(x = leftW + colW * ti).width(colW).height(rowH * n).clip(Tk.R.Field).background(Tk.P.well.copy(alpha = 0.75f)))
                     // 左边节次和时间
                     for (i in 0 until n) {
                         if (i > 0) Box(Modifier.offset(x = leftW, y = rowH * i).width(colW * days.size).height(1.dp).background(C.Track.copy(alpha = 0.55f)))
                         Column(Modifier.offset(y = rowH * i).width(leftW).height(rowH), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                            Text("${i + 1}", fontSize = 14.sp, color = C.Ink, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
+                            Text("${i + 1}", fontSize = 14.sp, color = C.Ink, fontWeight = FontWeight.Bold, fontFamily = Tk.Num, lineHeight = 16.sp)
                             Text(Rules.clock(starts[i]), fontSize = 9.sp, color = C.Faint, lineHeight = 11.sp)
                             Text(Rules.clock(ends.getOrElse(i) { starts[i] + 45 }), fontSize = 9.sp, color = C.Faint, lineHeight = 11.sp)
                         }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -32,7 +33,10 @@ fun GuideScreen(onDone: (() -> Unit)? = null) {
         Spacer(Modifier.height(16.dp))
         SECTIONS.forEachIndexed { i, (t, body) ->
             SoftCard(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-                Text("${i + 1}. $t", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = if (t == tr("想卸载或关掉守护")) C.ClayDeep else C.Ink)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("${i + 1}", style = Tk.T.figure, color = C.Ink, modifier = Modifier.width(30.dp))
+                    Text(t, style = Tk.T.rowTitle, color = if (t == tr("想卸载或关掉守护")) Tk.P.brick else C.Ink)
+                }
                 Text(body, fontSize = 14.sp, color = C.Soft, lineHeight = 22.sp, modifier = Modifier.padding(top = 8.dp))
             }
         }

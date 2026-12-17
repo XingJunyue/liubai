@@ -539,7 +539,7 @@ class GuardService : AccessibilityService() {
         try {
             // 遮罩画成接下来那一页的样子（提示页的渐变 / 专注页的米色），页面出来后淡出，看起来就是直接到了提示页
             val bg: android.graphics.drawable.Drawable = if (toFocusPage) android.graphics.drawable.ColorDrawable(0xFFFBF8F0.toInt())
-                else (getDrawable(R.drawable.block_bg) ?: android.graphics.drawable.ColorDrawable(0xFF3C7DBE.toInt()))
+                else (getDrawable(R.drawable.block_bg) ?: android.graphics.drawable.ColorDrawable(0xFFF0EAD8.toInt()))
             val old = coverView
             if (old != null) { old.animate().cancel(); old.alpha = 1f; old.background = bg }
             else {

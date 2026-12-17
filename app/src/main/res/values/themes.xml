@@ -5,21 +5,21 @@
         <item name="android:navigationBarColor">@color/cream</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
-    <!-- 提示页：背景直接是提示页的渐变，不要开场动画（遮罩撤掉时下面已经是同样的画面） -->
+    <!-- 提示页：背景直接是提示页的纸色，不要开场动画（遮罩撤掉时下面已经是同样的画面） -->
     <style name="Theme.Liubai.Block" parent="Theme.Liubai">
         <item name="android:windowBackground">@drawable/block_bg</item>
-        <item name="android:statusBarColor">#3C7DBE</item>
-        <item name="android:navigationBarColor">#1F5A99</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">@color/cream</item>
+        <item name="android:navigationBarColor">@color/cream</item>
+        <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowAnimationStyle">@null</item>
     </style>
-    <!-- 停一下页：整页是天空，窗口底色和状态栏也是天空色（保留默认转场动画） -->
+    <!-- 停一下页：整页是奶油纸，窗口底色和状态栏也是纸色（保留默认转场动画） -->
     <style name="Theme.Liubai.Sky" parent="Theme.Liubai">
         <item name="android:windowBackground">@drawable/block_bg</item>
-        <item name="android:statusBarColor">#3C7DBE</item>
-        <item name="android:navigationBarColor">#1F5A99</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">@color/cream</item>
+        <item name="android:navigationBarColor">@color/cream</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
-    <color name="cream">#FBF8F0</color>
-    <color name="clay">#5E4330</color>
+    <color name="cream">#F0EAD8</color>
+    <color name="clay">#222322</color>
 </resources>

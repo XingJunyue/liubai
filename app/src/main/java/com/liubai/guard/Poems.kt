@@ -86,8 +86,8 @@ fun GreetingArea(poems: Boolean) {
         val (line, src) = Poems.ALL[k]
         Column(Modifier.heightIn(min = 76.dp)) {
             Text(line.replace("，", "，\n"), fontSize = if (line.length > 9) 21.sp else 25.sp, lineHeight = 32.sp,
-                fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif, color = C.Ink, letterSpacing = 1.sp)
-            Text("— $src", fontSize = 12.sp, color = C.Faint, modifier = Modifier.padding(top = 6.dp))
+                fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink, letterSpacing = if (Tr.cjk) 1.sp else 0.sp)
+            Aside("— $src", Modifier.padding(top = 6.dp), size = 12.5.sp)
         }
     }
 }

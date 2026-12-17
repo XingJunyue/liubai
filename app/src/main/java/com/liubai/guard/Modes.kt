@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -176,18 +177,27 @@ fun GroupsScreen() {
             Text(tr("几个应用共用一份时间，比如抖音、快手、小红书一天一共 1 小时。"), fontSize = 14.sp, color = C.Soft, fontFamily = Tk.Serif, fontStyle = Tk.AsideStyle, lineHeight = 21.sp, modifier = Modifier.padding(top = 4.dp))
             Spacer(Modifier.height(16.dp))
             if (active.isEmpty()) {
-                SoftCard(Modifier.fillMaxWidth()) {
-                    Text(tr("还没有分组"), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
-                    Text(tr("把同一类应用放一起，换着刷也逃不掉。"), fontSize = 13.sp, color = C.Soft, modifier = Modifier.padding(top = 6.dp))
+                // 空状态：一张微微歪着的便签
+                Box(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                    Sticker(Modifier.fillMaxWidth().padding(end = 24.dp), tilt = -1.4f, shape = Tk.R.Note, pad = 18.dp) {
+                        CapsLabel(tr("还没有分组"))
+                        Text(tr("把同一类应用放一起，换着刷也逃不掉。"), style = Tk.T.hand, color = C.Ink, modifier = Modifier.padding(top = 8.dp))
+                        Squiggle(76.dp, Modifier.padding(top = 6.dp))
+                    }
+                    PenDoodle(Doodle.PENCIL, 64.dp, Modifier.align(Alignment.TopEnd).offset(y = (-14).dp), garnish = false)
                 }
             }
-            for (g in active) {
+            active.forEachIndexed { gi, g ->
                 val usedMin = remember(tick, g) { (g.pkgs.sumOf { Store.usedMs(c, it) } / 60_000L).toInt() }
                 val d = desired[g.id]
-                SoftCard(Modifier.fillMaxWidth().padding(bottom = 12.dp).clickable { editing = d ?: g }) {
+                if (gi > 0) Hairline(Modifier.padding(start = 54.dp))
+                Row(Modifier.fillMaxWidth().clip(Tk.R.Field).clickable { editing = d ?: g }.padding(vertical = 12.dp)) {
+                Plate(40.dp, Tk.plate(gi + 1), Modifier.padding(top = 2.dp)) { PenDoodle(Doodle.HOURGLASS, 28.dp, spot = false, garnish = false, fill = Tk.P.sheet) }
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text(g.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.weight(1f))
-                        Text(tr("{0} / {1} 分钟", usedMin.coerceAtMost(g.min), g.min), fontSize = 13.sp, color = C.Soft)
+                        Text(g.name, style = Tk.T.rowTitle, color = C.Ink, modifier = Modifier.weight(1f))
+                        Text(tr("{0} / {1} 分钟", usedMin.coerceAtMost(g.min), g.min), style = Tk.T.meta, color = C.Soft)
                     }
                     Row(Modifier.padding(top = 10.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         for (p in g.pkgs.take(7)) AppIcon(Apps.info(c, p), 30.dp)
@@ -199,15 +209,16 @@ fun GroupsScreen() {
                         d.min != g.min -> Chip(tr("明天起 {0} 分钟", d.min), warm = true)
                     }
                 }
+                }
             }
             Spacer(Modifier.height(110.dp))
         }
         Box(
             Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(22.dp)
-                .clip(Tk.R.Bubble).background(C.Clay)
+                .shadow(Tk.E.sticker, Tk.R.Pill, ambientColor = Tk.ShadowWarm, spotColor = Tk.ShadowWarm).clip(Tk.R.Pill).background(C.Clay)
                 .clickable { editing = Group("g" + System.currentTimeMillis(), tr("短视频"), emptyList(), 60) }
-                .padding(horizontal = 22.dp, vertical = 15.dp)
-        ) { Text(tr("＋ 新建分组"), color = C.OnInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
+                .padding(horizontal = 22.dp, vertical = 16.dp)
+        ) { Text(tr("＋ 新建分组"), color = C.OnInk, style = Tk.T.button, fontSize = 16.sp) }
     }
     editing?.let { g -> GroupSheet(g) { editing = null; tick++ } }
 }
@@ -229,10 +240,7 @@ fun GroupSheet(start: Group, onClose: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onClose, sheetState = state, containerColor = C.Card) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp).navigationBarsPadding()) {
             Text(if (isNew) tr("新建分组") else tr("编辑分组"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink)
-            Box(Modifier.padding(top = 12.dp).fillMaxWidth().clip(Tk.R.Field).background(C.Sand).padding(horizontal = 14.dp, vertical = 12.dp)) {
-                if (name.isEmpty()) Text(tr("分组名字"), fontSize = 14.sp, color = C.Faint)
-                BasicTextField(name, { name = it.take(12) }, singleLine = true, textStyle = TextStyle(fontSize = 14.sp, color = C.Ink), modifier = Modifier.fillMaxWidth())
-            }
+            LineField(name, { name = it.take(12) }, tr("分组名字"), Modifier.padding(top = 8.dp), size = 18.sp)
             StepSlider(tr("一天一共"), min, 5..240, 5, tr("分钟")) { min = it }
             Text(tr("选应用（已选 {0}）", sel.size), fontSize = 13.sp, color = C.Soft, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
             AppSearchBox(q, { q = it }, Modifier.padding(bottom = 4.dp))

@@ -238,11 +238,13 @@ fun AboutScreen() {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
         Spacer(Modifier.height(8.dp))
-        PageTitle(tr("关于与更新"), Doodle.SPROUT)
+        PageTitle(tr("关于与更新"), Doodle.LEAF)
         Spacer(Modifier.height(18.dp))
         SoftCard(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Sprout(72.dp, ring = true)
+                Plate(84.dp, Tk.plate(0), Modifier.padding(top = 6.dp, bottom = 6.dp), tilt = -3f, serial = "No. " + BuildConfig.VERSION_CODE) {
+                    PenDoodle(Doodle.SPROUT, 56.dp, Modifier.padding(top = 18.dp), garnish = false, fill = Tk.P.sheet)
+                }
                 Text(tr("留白"), fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 8.dp))
                 Text(tr("版本 {0}", BuildConfig.VERSION_NAME), fontSize = 14.sp, color = C.Soft, modifier = Modifier.padding(top = 4.dp))
             }
