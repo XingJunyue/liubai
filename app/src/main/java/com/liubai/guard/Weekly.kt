@@ -61,11 +61,11 @@ fun WeeklyScreen() {
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
         Spacer(Modifier.height(8.dp))
-        Text(tr("数据"), fontSize = 27.sp, fontWeight = FontWeight.Bold, color = C.Ink)
+        Text(tr("数据"), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
         Text(tr("看得见的进步"), fontSize = 14.sp, color = C.Soft, modifier = Modifier.padding(top = 4.dp))
         Spacer(Modifier.height(18.dp))
         InsightsTop()
-        Text(tr("最近 7 天"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = C.Ink, modifier = Modifier.padding(top = 8.dp, bottom = 10.dp))
+        Text(tr("最近 7 天"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 8.dp, bottom = 10.dp))
         val x = w
         when {
             !Usage.granted(c) -> UsageGuide()
@@ -84,7 +84,7 @@ private fun WeekBody(x: Week) {
 
         SoftCard(Modifier.fillMaxWidth()) {
             Text(tr("这周一共用了"), fontSize = 13.sp, color = C.Soft)
-            Text(hm(x.total), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = C.Ink, modifier = Modifier.padding(top = 2.dp))
+            Text(hm(x.total), fontSize = 30.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 2.dp))
             val diff = x.prev - x.total
             val line = when {
                 x.prev == 0 -> tr("这是你和留白的第一周，慢慢来")
@@ -116,17 +116,17 @@ private fun WeekBody(x: Week) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             SoftCard(Modifier.weight(1f)) {
                 Text(tr("守住的天数"), fontSize = 13.sp, color = C.Soft)
-                Text("${x.okDays} / 7", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = C.SageInk, modifier = Modifier.padding(top = 2.dp))
+                Text("${x.okDays} / 7", fontSize = 24.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.SageInk, modifier = Modifier.padding(top = 2.dp))
             }
             SoftCard(Modifier.weight(1f)) {
                 Text(tr("日均"), fontSize = 13.sp, color = C.Soft)
-                Text(hm(x.total / 7), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = C.Ink, modifier = Modifier.padding(top = 6.dp))
+                Text(hm(x.total / 7), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 6.dp))
             }
         }
 
         Spacer(Modifier.height(16.dp))
         SoftCard(Modifier.fillMaxWidth()) {
-            Text(tr("各应用"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = C.Ink)
+            Text(tr("各应用"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
             val top = maxOf(x.perApp.maxOf { it.second }, 1)
             x.perApp.forEach { (pkg, m) ->
                 val app = remember(pkg) { Apps.info(c, pkg) }

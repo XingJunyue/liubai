@@ -36,7 +36,7 @@ fun SettingsScreen(poemsOn: Boolean, onPoems: (Boolean) -> Unit) {
     val appInfo = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${c.packageName}"))
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
-        Text(tr("设置"), fontSize = 27.sp, fontWeight = FontWeight.Bold, color = C.Ink, modifier = Modifier.padding(top = 14.dp))
+        Text(tr("设置"), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 14.dp))
         Text(tr("权限和开关都在这里，绿色的是已经就绪的"), fontSize = 14.sp, color = C.Soft, modifier = Modifier.padding(top = 4.dp, bottom = 16.dp))
 
         SectionTitle(tr("语言") + if (Tr.lang == "en") "" else " · Language")
@@ -107,13 +107,13 @@ fun SettingsScreen(poemsOn: Boolean, onPoems: (Boolean) -> Unit) {
 @Composable
 private fun StatusRow(label: String, sub: String, ok: Boolean?, act: String? = null, onClick: (() -> Unit)? = null) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+        Modifier.fillMaxWidth().clip(Tk.R.Field)
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
             .padding(vertical = 10.dp, horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text(label, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = C.Ink)
+            Text(label, fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
             Text(sub, fontSize = 12.sp, color = C.Faint, lineHeight = 17.sp, modifier = Modifier.padding(top = 2.dp))
         }
         Spacer(Modifier.width(10.dp))
@@ -127,7 +127,7 @@ private fun StatusRow(label: String, sub: String, ok: Boolean?, act: String? = n
 
 @Composable
 private fun LangChip(t: String, on: Boolean, onClick: () -> Unit) {
-    Text(t, fontSize = 14.sp, color = if (on) androidx.compose.ui.graphics.Color.White else C.Ink,
-        modifier = Modifier.padding(4.dp).clip(RoundedCornerShape(14.dp))
+    Text(t, fontSize = 14.sp, color = if (on) C.OnInk else C.Ink,
+        modifier = Modifier.padding(4.dp).clip(Tk.R.Pill)
             .background(if (on) C.Clay else C.Sand).clickable { onClick() }.padding(horizontal = 14.dp, vertical = 8.dp))
 }

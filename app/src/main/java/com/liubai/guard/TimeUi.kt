@@ -43,7 +43,7 @@ fun TimeScreen() {
     LaunchedEffect(Nav.subState.value) { tab = Nav.sub.coerceIn(0, 2) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
         Spacer(Modifier.height(8.dp))
-        Text(tr("时段"), fontSize = 27.sp, fontWeight = FontWeight.Bold, color = C.Ink)
+        Text(tr("时段"), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
         Text(tr("到点自动变严，不用每次自己开"), fontSize = 14.sp, color = C.Soft, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
         Segments(listOf(tr("上课"), tr("睡前"), tr("场景")), tab) { tab = it }
         Spacer(Modifier.height(14.dp))
@@ -83,10 +83,10 @@ private fun CourseTab() {
         HushToggle(tr("上课时收起通知"), tr("重要课和普通课期间先收起，下课自动放回"), { Scenes.quiet(it) }, { x, v -> Scenes.setQuiet(x, v) })
     }
     // 课表本身在单独的「课表」页
-    Row(Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(C.Card).clickable { Nav.open.value = "table" }
+    Row(Modifier.padding(top = 14.dp).fillMaxWidth().clip(Tk.R.Bubble).background(C.Card).clickable { Nav.open.value = "table" }
         .padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(tr("打开课表"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = C.Ink)
+            Text(tr("打开课表"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
             Text(if (courses.isEmpty()) tr("还没有课：可以从教务网站、截图或文件导入") else tr("{0} 节课 · 每节课的等级在课表里点开修改", courses.size),
                 fontSize = 12.sp, color = C.Soft, modifier = Modifier.padding(top = 2.dp))
         }
@@ -96,14 +96,14 @@ private fun CourseTab() {
 
 @Composable
 private fun ImportBtn(t: String, m: Modifier, onClick: () -> Unit) {
-    Box(m.clip(RoundedCornerShape(16.dp)).background(C.Card).clickable { onClick() }.padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
+    Box(m.clip(Tk.R.Field).background(C.Card).clickable { onClick() }.padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
         Text(t, fontSize = 13.sp, color = C.Ink, fontWeight = FontWeight.SemiBold)
     }
 }
 
 @Composable
 private fun SlotRow(s: Slot, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(14.dp)).background(C.Card).clickable { onClick() }.padding(horizontal = 14.dp, vertical = 11.dp),
+    Row(Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(Tk.R.Field).background(C.Card).clickable { onClick() }.padding(horizontal = 14.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(8.dp).clip(CircleShape).background(levelColor(s.level)))
         Text(if (s.room.isBlank()) s.name else "${s.name} @${s.room}", fontSize = 14.sp, color = C.Ink, modifier = Modifier.padding(start = 10.dp).weight(1f), maxLines = 1)
@@ -125,8 +125,8 @@ fun SlotSheet(start: Slot, wifi: Boolean, onSave: (Slot) -> Unit, onDelete: () -
     }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = C.Card) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp).navigationBarsPadding().verticalScroll(rememberScrollState())) {
-            Text(if (isNew) (if (wifi) tr("新建场景") else tr("添加一节课")) else tr("编辑"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = C.Ink)
-            Box(Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.Sand).padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Text(if (isNew) (if (wifi) tr("新建场景") else tr("添加一节课")) else tr("编辑"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+            Box(Modifier.padding(top = 12.dp).fillMaxWidth().clip(Tk.R.Field).background(C.Sand).padding(horizontal = 14.dp, vertical = 12.dp)) {
                 if (s.name.isEmpty()) Text(if (wifi) tr("名字，比如 图书馆、上班") else tr("课名"), fontSize = 14.sp, color = C.Faint)
                 BasicTextField(s.name, { s = s.copy(name = it.take(20)) }, singleLine = true, textStyle = TextStyle(fontSize = 14.sp, color = C.Ink), modifier = Modifier.fillMaxWidth())
             }
@@ -138,7 +138,7 @@ fun SlotSheet(start: Slot, wifi: Boolean, onSave: (Slot) -> Unit, onDelete: () -
             Segments(Slot.LEVELS, s.level) { s = s.copy(level = it) }
             Text(Slot.LEVEL_NOTE[s.level], fontSize = 12.sp, color = C.Faint, modifier = Modifier.padding(top = 6.dp))
             if (wifi) {
-                Row(Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.Sand).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(top = 14.dp).fillMaxWidth().clip(Tk.R.Field).background(C.Sand).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(if (s.ssid.isEmpty()) tr("不限 Wi-Fi") else tr("只在连着「{0}」时", s.ssid), fontSize = 14.sp, color = C.Ink, modifier = Modifier.weight(1f))
                     Text(if (s.ssid.isEmpty()) tr("用当前 Wi-Fi") else tr("清除"), fontSize = 13.sp, color = C.ClayDeep, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.clickable {
@@ -174,18 +174,18 @@ internal fun ReviewSheet(found: List<Slot>, shot: android.net.Uri?, onAdd: (List
     }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = C.Card) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp).navigationBarsPadding()) {
-            Text(if (items.isEmpty()) tr("自己填课表") else tr("认出 {0} 节课", items.size), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = C.Ink)
+            Text(if (items.isEmpty()) tr("自己填课表") else tr("认出 {0} 节课", items.size), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
             Text(tr("对照截图核对：点一行可以改课名、星期、节次和时间，漏掉的点「补一节」，不要的取消勾选"), fontSize = 12.sp, color = C.Faint, lineHeight = 18.sp, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
             if (pic != null) {
                 androidx.compose.foundation.Image(pic, null, contentScale = androidx.compose.ui.layout.ContentScale.FillWidth,
                     alignment = Alignment.TopCenter,
-                    modifier = Modifier.fillMaxWidth().heightIn(max = if (big) 520.dp else 150.dp).clip(RoundedCornerShape(12.dp)).clickable { big = !big })
+                    modifier = Modifier.fillMaxWidth().heightIn(max = if (big) 520.dp else 150.dp).clip(Tk.R.Field).clickable { big = !big })
                 Text(if (big) tr("点图片收起") else tr("点图片放大对照"), fontSize = 11.sp, color = C.Faint, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
             }
             Column(Modifier.heightIn(max = if (big) 200.dp else 360.dp).verticalScroll(rememberScrollState())) {
                 for (s in items.sortedWith(compareBy({ it.days.minOrNull() ?: 0 }, { it.from }))) {
                     val skip = s.id in off
-                    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(12.dp)).background(C.Sand.copy(alpha = 0.5f)).clickable { editing = s }
+                    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(Tk.R.Field).background(C.Sand.copy(alpha = 0.5f)).clickable { editing = s }
                         .padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(if (skip) "○" else "●", fontSize = 16.sp, color = if (skip) C.Faint else C.Clay, modifier = Modifier.clip(CircleShape).clickable { if (skip) off.remove(s.id) else off.add(s.id) }.padding(end = 8.dp, start = 2.dp))
                         Text(daysText(s.days), fontSize = 12.sp, color = C.Faint, modifier = Modifier.width(44.dp), maxLines = 1)
@@ -200,14 +200,14 @@ internal fun ReviewSheet(found: List<Slot>, shot: android.net.Uri?, onAdd: (List
                 }
             }
             Text(tr("＋ 补一节"), fontSize = 13.sp, color = C.ClayDeep, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(10.dp)).clickable {
+                modifier = Modifier.padding(top = 6.dp).clip(Tk.R.Field).clickable {
                     editing = Slot("m" + System.currentTimeMillis(), "", setOf(Tasks.weekday()), Scenes.secRange(c, 1, 2).first, Scenes.secRange(c, 1, 2).second)
                 }.padding(vertical = 6.dp))
             if (items.isNotEmpty()) {
                 Text(tr("一键设置等级："), fontSize = 12.sp, color = C.Faint, modifier = Modifier.padding(top = 8.dp))
                 FlowRowLite {
                     for (lv in 0..2) Text(tr("全部设为{0}", Slot.LEVELS[lv]), fontSize = 12.sp, color = C.Ink,
-                        modifier = Modifier.padding(top = 4.dp, end = 8.dp).clip(RoundedCornerShape(10.dp)).background(C.Sand).clickable {
+                        modifier = Modifier.padding(top = 4.dp, end = 8.dp).clip(Tk.R.Field).background(C.Sand).clickable {
                             for (i in items.indices) if (items[i].id !in off) items[i] = items[i].copy(level = lv)
                         }.padding(horizontal = 10.dp, vertical = 6.dp))
                 }
@@ -230,10 +230,10 @@ internal fun ReviewSheet(found: List<Slot>, shot: android.net.Uri?, onAdd: (List
 internal fun CalendarPick(cals: List<Pair<Long, String>>, onPick: (Long) -> Unit, onClose: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onClose, containerColor = C.Card) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp).navigationBarsPadding()) {
-            Text(tr("选课表所在的日历"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = C.Ink)
+            Text(tr("选课表所在的日历"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
             Text(tr("其他课表 App 可以先同步到系统日历"), fontSize = 12.sp, color = C.Faint, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
             if (cals.isEmpty()) Text(tr("没有找到日历"), fontSize = 14.sp, color = C.Soft)
-            for ((id, n) in cals) Text(n, fontSize = 15.sp, color = C.Ink, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onPick(id) }.padding(vertical = 12.dp))
+            for ((id, n) in cals) Text(n, fontSize = 15.sp, color = C.Ink, modifier = Modifier.fillMaxWidth().clip(Tk.R.Field).clickable { onPick(id) }.padding(vertical = 12.dp))
         }
     }
 }
@@ -250,7 +250,7 @@ private fun SceneTab() {
     Spacer(Modifier.height(12.dp))
     for (s in scenes) SlotRow(s) { editing = s }
     Text(tr("＋ 新建场景"), fontSize = 14.sp, color = C.ClayDeep, fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(12.dp)).clickable {
+        modifier = Modifier.padding(top = 6.dp).clip(Tk.R.Field).clickable {
             editing = Slot("s" + System.currentTimeMillis(), "", setOf(1, 2, 3, 4, 5), 9 * 60, 18 * 60, 1, "", "scene")
         }.padding(vertical = 8.dp))
     editing?.let { s -> SlotSheet(s, wifi = true, onSave = { n -> save(all.filter { it.id != s.id } + n); editing = null },
@@ -275,7 +275,7 @@ private fun SecPicker(s: Slot, onSet: (Int, Int) -> Unit) {
 
 @Composable
 internal fun Stepper(v: Int, min: Int, max: Int, onChange: (Int) -> Unit) {
-    Row(Modifier.clip(RoundedCornerShape(12.dp)).background(C.Sand), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.clip(Tk.R.Field).background(C.Sand), verticalAlignment = Alignment.CenterVertically) {
         Text("−", fontSize = 18.sp, color = if (v > min) C.Clay else C.Faint, modifier = Modifier.clickable(enabled = v > min) { onChange(v - 1) }.padding(horizontal = 12.dp, vertical = 4.dp))
         Text("$v", fontSize = 15.sp, color = C.Ink, fontWeight = FontWeight.SemiBold, modifier = Modifier.widthIn(min = 20.dp))
         Text("+", fontSize = 18.sp, color = if (v < max) C.Clay else C.Faint, modifier = Modifier.clickable(enabled = v < max) { onChange(v + 1) }.padding(horizontal = 12.dp, vertical = 4.dp))

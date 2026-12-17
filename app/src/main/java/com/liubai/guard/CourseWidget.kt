@@ -1,5 +1,6 @@
 package com.liubai.guard
 
+import androidx.compose.ui.graphics.toArgb
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -20,8 +21,8 @@ import java.time.LocalDate
 
 /** 课程等级的标签颜色（水课 / 普通 / 重要），课表和小部件共用。 */
 object LevelTag {
-    val FG = intArrayOf(0xFF4E8A62.toInt(), 0xFF4F74A6.toInt(), 0xFFC46F52.toInt())
-    val BG = intArrayOf(0xFFE3F1E7.toInt(), 0xFFE1EAF6.toInt(), 0xFFF8E6D8.toInt())
+    val FG = intArrayOf(Tk.P.secondary.toArgb(), Tk.P.skyDeep.toArgb(), Tk.P.ink.toArgb())
+    val BG = intArrayOf(Tk.P.well.toArgb(), Tk.SkyWash.toArgb(), Tk.P.goldSoft.toArgb())
 }
 
 /**
@@ -110,12 +111,12 @@ object CourseWidgets {
     }
 
     // ---------------- 画图 ----------------
-    private const val INK = 0xFF3D3530.toInt()
-    private const val SUB = 0xFF8C7E72.toInt()
-    private const val ACC = 0xFFC46F52.toInt()
-    private const val CREAM = 0xFFFBF6EF.toInt()
-    private const val NEXT_BG = 0xFFEAF5EC.toInt()
-    private const val NEXT_FG = 0xFF58966C.toInt()
+    private val INK = Tk.P.text.toArgb()
+    private val SUB = Tk.P.secondary.toArgb()
+    private val ACC = Tk.P.ink.toArgb()
+    private val CREAM = Tk.P.canvas.toArgb()
+    private val NEXT_BG = Tk.P.well.toArgb()
+    private val NEXT_FG = Tk.P.ink.toArgb()
 
     private fun draw(c: Context, wide: Boolean, o: Bundle?, now: Now, all: List<Slot>): Bitmap {
         val dm = c.resources.displayMetrics
@@ -215,7 +216,7 @@ object CourseWidgets {
         val cx = L + 12f
         // 右上角的标签：上课中 / 还有多久，等级
         var cr = R
-        cr -= d.chip(if (n.live) tr("上课中") else untilText(s.from - m), cr, top + 1f, 9.5f, if (n.live) 0xFFFFFFFF.toInt() else ACC, if (n.live) ACC else 0xFFF8E6D8.toInt(), true, right = true) + 6f
+        cr -= d.chip(if (n.live) tr("上课中") else untilText(s.from - m), cr, top + 1f, 9.5f, if (n.live) 0xFFFFFFFF.toInt() else ACC, if (n.live) ACC else 0xFFF7E7B8.toInt(), true, right = true) + 6f
         if (Scenes.widgetLevel(c)) cr -= d.chip(Slot.LEVELS[s.level.coerceIn(0, 2)], cr, top + 1f, 9.5f, LevelTag.FG[s.level.coerceIn(0, 2)], LevelTag.BG[s.level.coerceIn(0, 2)], right = true) + 6f
         d.text(s.name, cx, top - 2f, 17f, INK, true, maxW = cr - cx - 4f)
         // 时间 · 节次  教室  老师
@@ -250,7 +251,7 @@ object CourseWidgets {
     private fun smallCard(c: Context, d: D, w: Float, h: Float, n: Now, all: List<Slot>) {
         val s = n.main!!; val m = Rules.nowMin(); val p = 13f; val L = p; val R = w - p
         val (lightC, deepC) = courseColorArgb(s, all)
-        d.chip(if (n.live) tr("上课中") else untilText(s.from - m), L, p - 2f, 9f, if (n.live) 0xFFFFFFFF.toInt() else ACC, if (n.live) ACC else 0xFFF8E6D8.toInt(), true)
+        d.chip(if (n.live) tr("上课中") else untilText(s.from - m), L, p - 2f, 9f, if (n.live) 0xFFFFFFFF.toInt() else ACC, if (n.live) ACC else 0xFFF7E7B8.toInt(), true)
         if (Scenes.widgetLevel(c)) d.chip(Slot.LEVELS[s.level.coerceIn(0, 2)], R, p - 2f, 9f, LevelTag.FG[s.level.coerceIn(0, 2)], LevelTag.BG[s.level.coerceIn(0, 2)], right = true)
         val top = 37f
         d.round(L, top + 2f, L + 4f, top + 46f, 2f, deepC)

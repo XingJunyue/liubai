@@ -97,15 +97,15 @@ object Look {
     fun pos(key: String) = str("p_$key", when (key) { "menu" -> "tl"; "focus" -> "tr"; else -> "br" })
     fun scale(key: String) = num("s_$key", 1f)
     fun keyBg(key: String) = col("b_$key", if (key == "add") C.Clay else C.Card)
-    fun keyFg(key: String) = col("f_$key", if (key == "add") Color.White else C.Ink)
+    fun keyFg(key: String) = col("f_$key", if (key == "add") C.OnInk else C.Ink)
     fun hidden(key: String) = str("h_$key", "0") == "1"
 
     // ---- 所有大按钮 ----
     fun btnBg() = col("btn_bg", C.Clay)
-    fun btnFg() = col("btn_fg", Color.White)
-    fun btnRadius() = num("btn_r", 20f)
-    fun btnHeight() = num("btn_h", 56f)
-    fun btnFont() = num("btn_font", 16f)
+    fun btnFg() = col("btn_fg", C.OnInk)
+    fun btnRadius() = num("btn_r", Tk.S.buttonHeight.value / 2f)   // 胶囊
+    fun btnHeight() = num("btn_h", Tk.S.buttonHeight.value)
+    fun btnFont() = num("btn_font", Tk.T.button.fontSize.value)
 
     /** 可以改字的按键：key 到默认文字。 */
     val NAMES = listOf(
@@ -119,10 +119,11 @@ object Look {
         "pb_下载并安装" to tr("下载并安装"), "pb_安装" to tr("安装"), "pb_复制诊断信息" to tr("复制诊断信息")
     )
 
-    val SWATCH = listOf(
-        Color(0xFFFBF6EF), Color(0xFFFFFFFF), Color(0xFFF3ECE3), Color(0xFFEAF2EC), Color(0xFFE8EEF6), Color(0xFFF6E8EE),
-        Color(0xFFE38B6D), Color(0xFFC46F52), Color(0xFF7FA88B), Color(0xFF5E8A6B), Color(0xFF6B8DB5), Color(0xFF9A7BB0),
-        Color(0xFF3D3530), Color(0xFF8C7E72), Color(0xFF1F2226), Color(0xFF000000)
+    /** 色板：前两行是 Cumulus Tile 的纸面 / 天空 / 墨色，后面保留几种常用色。 */
+    val SWATCH get() = listOf(
+        Tk.P.canvas, Tk.P.surface, Tk.P.tile, Tk.P.well, Tk.P.goldSoft, Tk.P.cloud, Tk.P.cloudShade, Tk.P.tileEdge,
+        Tk.P.ink, Tk.P.text, Tk.P.secondary, Tk.P.gold, Tk.P.skyTop, Tk.P.skyMid, Tk.P.skyDeep, Color(0xFF000000),
+        Color(0xFFE38B6D), Color(0xFF7FA88B), Color(0xFF9A7BB0), Color(0xFFF6E8EE)
     )
 }
 
@@ -144,7 +145,7 @@ fun LookBackground(content: @Composable () -> Unit) {
 
 @Composable
 private fun LookTitle(t: String) =
-    Text(t, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = C.Ink, modifier = Modifier.padding(top = 20.dp, bottom = 10.dp, start = 4.dp))
+    Text(t, fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 20.dp, bottom = 10.dp, start = 4.dp))
 
 @Composable
 private fun Small(t: String) = Text(t, fontSize = 13.sp, color = C.Soft, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
@@ -168,7 +169,7 @@ fun Swatches(cur: Color, onPick: (Color) -> Unit) {
                 hex = t.uppercase().filter { it in "0123456789ABCDEF" }.take(6)
                 if (hex.length == 6) onPick(Color(0xFF000000 or hex.toLong(16)))
             }, singleLine = true, textStyle = TextStyle(fontSize = 14.sp, color = C.Ink),
-                modifier = Modifier.width(90.dp).clip(RoundedCornerShape(10.dp)).background(C.Sand).padding(horizontal = 10.dp, vertical = 8.dp))
+                modifier = Modifier.width(90.dp).clip(Tk.R.Field).background(C.Sand).padding(horizontal = 10.dp, vertical = 8.dp))
             Spacer(Modifier.width(8.dp))
             Box(Modifier.size(24.dp).clip(CircleShape).background(cur).border(1.dp, C.Track, CircleShape))
         }
@@ -179,8 +180,8 @@ fun Swatches(cur: Color, onPick: (Color) -> Unit) {
 private fun Seg(opts: List<Pair<String, String>>, cur: String, onPick: (String) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         opts.forEach { (k, t) ->
-            Text(t, fontSize = 14.sp, color = if (k == cur) Color.White else C.Ink,
-                modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(if (k == cur) C.Clay else C.Sand)
+            Text(t, fontSize = 14.sp, color = if (k == cur) C.OnInk else C.Ink,
+                modifier = Modifier.clip(Tk.R.Pill).background(if (k == cur) C.Clay else C.Sand)
                     .clickable { onPick(k) }.padding(horizontal = 14.dp, vertical = 8.dp))
         }
     }
@@ -200,7 +201,7 @@ private fun NameField(key: String, d: String) {
         BasicTextField(t, { t = it.take(16); Look.put("t_$key", t.ifBlank { null }) }, singleLine = true,
             textStyle = TextStyle(fontSize = 14.sp, color = C.Ink),
             decorationBox = { inner -> Box { if (t.isEmpty()) Text(d, fontSize = 14.sp, color = C.Faint); inner() } },
-            modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).background(C.Sand).padding(horizontal = 12.dp, vertical = 9.dp))
+            modifier = Modifier.weight(1f).clip(Tk.R.Field).background(C.Sand).padding(horizontal = 12.dp, vertical = 9.dp))
     }
 }
 
@@ -215,7 +216,7 @@ fun LookScreen() {
     var key by remember { mutableStateOf("focus") }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
-        Text(tr("外观"), fontSize = 27.sp, fontWeight = FontWeight.Bold, color = C.Ink, modifier = Modifier.padding(top = 14.dp))
+        Text(tr("外观"), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 14.dp))
         Text(tr("背景和按键都能换成你喜欢的样子，按键做的事不变"), fontSize = 14.sp, color = C.Soft, modifier = Modifier.padding(top = 4.dp))
 
         LookTitle(tr("背景"))
@@ -226,7 +227,7 @@ fun LookScreen() {
             if (Look.bgMode() == "color") { Small(tr("颜色")); Swatches(Look.bgColor()) { Look.putCol("bgc", it) } }
             if (Look.bgMode() == "image") {
                 Text(tr("换一张图片"), fontSize = 14.sp, color = C.ClayDeep,
-                    modifier = Modifier.padding(top = 10.dp).clip(RoundedCornerShape(12.dp)).clickable { pick.launch("image/*") }.padding(vertical = 6.dp))
+                    modifier = Modifier.padding(top = 10.dp).clip(Tk.R.Field).clickable { pick.launch("image/*") }.padding(vertical = 6.dp))
                 Num(tr("图片上的淡色遮罩"), Look.dim(), 0f..0.9f, "${(Look.dim() * 100).toInt()}%") { Look.putNum("dim", it) }
             }
             msg?.let { Text(it, fontSize = 13.sp, color = C.ClayDeep, modifier = Modifier.padding(top = 8.dp)) }
@@ -261,7 +262,7 @@ fun LookScreen() {
         }
 
         Text(tr("全部恢复默认"), fontSize = 14.sp, color = C.ClayDeep,
-            modifier = Modifier.padding(top = 22.dp, bottom = 40.dp).clip(RoundedCornerShape(12.dp)).clickable { Look.resetAll(c) }.padding(horizontal = 12.dp, vertical = 8.dp))
+            modifier = Modifier.padding(top = 22.dp, bottom = 40.dp).clip(Tk.R.Field).clickable { Look.resetAll(c) }.padding(horizontal = 12.dp, vertical = 8.dp))
     }
 }
 

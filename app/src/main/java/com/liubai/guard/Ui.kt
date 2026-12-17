@@ -3,6 +3,7 @@ package com.liubai.guard
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -25,68 +26,85 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/** 旧的颜色名，全部指向 Tokens.kt 里的 Cumulus Tile 色（界面代码照旧写 C.xxx）。 */
 object C {
-    val Cream = Color(0xFFFBF6EF)
-    val Card = Color(0xFFFFFDF9)
-    val Ink = Color(0xFF3D3530)
-    val Soft = Color(0xFF8C7E72)
-    val Faint = Color(0xFFA39589)
-    val Clay = Color(0xFFE38B6D)
-    val ClayDeep = Color(0xFFC46F52)
-    val ClayPale = Color(0xFFFBEFE6)
-    val Track = Color(0xFFF1E8DE)
-    val RingTrack = Color(0xFFF3DCCB)
-    val Sage = Color(0xFF7FA88B)
-    val SageLight = Color(0xFF9DC2A6)
-    val SagePale = Color(0xFFEAF2EC)
-    val SageInk = Color(0xFF5E8A6B)
-    val Sand = Color(0xFFF3ECE3)
+    val Cream get() = Tk.P.canvas
+    val Card get() = Tk.P.surface
+    val Ink get() = Tk.P.text
+    val Soft get() = Tk.P.secondary
+    /** 说明性小字：用 secondary 保证对比度；只做占位提示时用 Placeholder。 */
+    val Faint get() = Tk.P.secondary
+    val Placeholder get() = Tk.P.tertiary
+    /** 主操作 / 进度 / 选中：umber。 */
+    val Clay get() = Tk.P.ink
+    val ClayDeep get() = Tk.P.ink
+    val ClayPale get() = Tk.P.goldSoft
+    val Track get() = Tk.P.well
+    val RingTrack get() = Tk.P.well
+    /** 完成 / 光：gold。 */
+    val Sage get() = Tk.P.gold
+    val SageLight get() = Tk.P.goldSoft
+    val SagePale get() = Tk.P.well
+    val SageInk get() = Tk.P.ink
+    val Sand get() = Tk.P.well
+    val Hair get() = Tk.P.hairline
+    val Gold get() = Tk.P.gold
+    /** umber 底上的字：奶油色。 */
+    val OnInk get() = Tk.P.canvas
 }
 
-val LiubaiColors = lightColorScheme(
-    primary = C.Clay, onPrimary = Color.White, background = C.Cream, surface = C.Card,
-    onBackground = C.Ink, onSurface = C.Ink, secondary = C.Sage
+val LiubaiColors get() = lightColorScheme(
+    primary = Tk.P.ink, onPrimary = Tk.P.canvas, background = Tk.P.canvas, surface = Tk.P.surface,
+    onBackground = Tk.P.text, onSurface = Tk.P.text, secondary = Tk.P.gold, onSecondary = Tk.P.text,
+    surfaceVariant = Tk.P.well, onSurfaceVariant = Tk.P.secondary, outline = Tk.P.hairline, outlineVariant = Tk.P.hairline,
+    surfaceContainer = Tk.P.surface, surfaceContainerHigh = Tk.P.surface, surfaceContainerLow = Tk.P.canvas,
+    surfaceContainerHighest = Tk.P.well, surfaceContainerLowest = Tk.P.surface,
+    primaryContainer = Tk.P.goldSoft, onPrimaryContainer = Tk.P.ink, secondaryContainer = Tk.P.well, onSecondaryContainer = Tk.P.ink
 )
 
 @Composable
 fun LiubaiTheme(content: @Composable () -> Unit) {
     val c = androidx.compose.ui.platform.LocalContext.current
     androidx.compose.runtime.remember { Look.init(c); 0 }
-    MaterialTheme(colorScheme = LiubaiColors, content = content)
+    MaterialTheme(colorScheme = LiubaiColors, typography = Tk.Type, content = content)
 }
 
+/** 纸面卡片：白底、26 圆角、0.5 发丝描边、很淡的 umber 阴影。 */
 @Composable
-fun SoftCard(modifier: Modifier = Modifier, brush: Brush? = null, pad: Dp = 18.dp, content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(24.dp)
+fun SoftCard(modifier: Modifier = Modifier, brush: Brush? = null, pad: Dp = Tk.S.cardPad, content: @Composable ColumnScope.() -> Unit) {
+    val shape = Tk.R.Card
     val a = Look.cardAlpha()
     Column(
         modifier
-            .shadow((10 * a * a).dp, shape, ambientColor = Color(0x22785A3C), spotColor = Color(0x22785A3C))
+            .shadow((Tk.E.card.value * a * a).dp, shape, ambientColor = Tk.ShadowPaper, spotColor = Tk.ShadowPaper)
             .clip(shape)
             .then(if (brush != null) Modifier.background(brush, alpha = a) else Modifier.background(C.Card.copy(alpha = a)))
+            .border(Tk.E.hairline, C.Hair.copy(alpha = a), shape)
             .padding(pad),
         content = content
     )
 }
 
+/** 标签：胶囊形。warm = 提醒（gold soft 底），否则是 well 底。 */
 @Composable
 fun Chip(text: String, warm: Boolean = false) {
     Text(
         text,
         fontSize = 12.sp,
-        color = if (warm) C.ClayDeep else C.SageInk,
+        color = C.Clay,
         modifier = Modifier
             .padding(top = 8.dp, end = 6.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(if (warm) C.ClayPale else C.SagePale)
+            .clip(Tk.R.Pill)
+            .background(if (warm) C.ClayPale else C.Sand)
             .padding(horizontal = 10.dp, vertical = 4.dp)
     )
 }
 
+/** 进度条：well 轨道上的胶囊，进行中 umber，用完 gold。 */
 @Composable
 fun SoftBar(frac: Float, done: Boolean) {
-    Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(8.dp)).background(C.Track)) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(frac.coerceIn(0f, 1f)).clip(RoundedCornerShape(8.dp)).background(if (done) C.Sage else C.Clay))
+    Box(Modifier.fillMaxWidth().height(8.dp).clip(Tk.R.Pill).background(C.Track)) {
+        Box(Modifier.fillMaxHeight().fillMaxWidth(frac.coerceIn(0f, 1f)).clip(Tk.R.Pill).background(if (done) C.Gold else C.Clay))
     }
 }
 
@@ -98,14 +116,14 @@ fun AppIcon(app: AppInfo, size: Dp = 46.dp) {
 }
 
 @Composable
-fun Ring(frac: Float, size: Dp = 118.dp, stroke: Dp = 11.dp, content: @Composable () -> Unit) {
+fun Ring(frac: Float, size: Dp = 118.dp, stroke: Dp = 11.dp, track: Color = C.RingTrack, fill: Color = C.Clay, content: @Composable () -> Unit) {
     Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val sw = stroke.toPx()
             val tl = Offset(sw / 2, sw / 2)
             val sz = Size(this.size.width - sw, this.size.height - sw)
-            drawArc(C.RingTrack, 0f, 360f, false, tl, sz, style = Stroke(sw))
-            if (frac > 0f) drawArc(C.Clay, -90f, 360f * frac.coerceIn(0f, 1f), false, tl, sz, style = Stroke(sw, cap = StrokeCap.Round))
+            drawArc(track, 0f, 360f, false, tl, sz, style = Stroke(sw))
+            if (frac > 0f) drawArc(fill, -90f, 360f * frac.coerceIn(0f, 1f), false, tl, sz, style = Stroke(sw, cap = StrokeCap.Round))
         }
         content()
     }
@@ -118,15 +136,15 @@ fun Sprout(size: Dp, ring: Boolean = true, moon: Boolean = false) {
         val u = this.size.width / 108f
         if (ring) {
             val sw = 7f * u
-            drawArc(C.Clay, -90f, -(360f - 60f), false, Offset(24f * u, 24f * u), Size(60f * u, 60f * u), style = Stroke(sw, cap = StrokeCap.Round))
+            drawArc(Tk.P.ink, -90f, -(360f - 60f), false, Offset(24f * u, 24f * u), Size(60f * u, 60f * u), style = Stroke(sw, cap = StrokeCap.Round))
         }
         if (moon) {
-            drawCircle(Color(0xFFFFF4EA), 46f * u, Offset(54f * u, 54f * u))
-            drawCircle(Color(0xFFF2C9A8), 15f * u, Offset(64f * u, 40f * u))
-            drawCircle(Color(0xFFFFF4EA), 13f * u, Offset(70f * u, 35f * u))
+            drawCircle(Tk.P.tile, 46f * u, Offset(54f * u, 54f * u))
+            drawCircle(Tk.P.gold, 15f * u, Offset(64f * u, 40f * u))
+            drawCircle(Tk.P.tile, 13f * u, Offset(70f * u, 35f * u))
         }
         val oy = if (moon) 14f * u else 0f
-        drawLine(C.Sage, Offset(54f * u, 70f * u + oy), Offset(54f * u, 54f * u + oy), 3.6f * u, StrokeCap.Round)
+        drawLine(Tk.P.ink, Offset(54f * u, 70f * u + oy), Offset(54f * u, 54f * u + oy), 3.6f * u, StrokeCap.Round)
         val l = Path().apply {
             moveTo(54f * u, 56f * u + oy); cubicTo(51f * u, 47f * u + oy, 44f * u, 43f * u + oy, 37f * u, 45f * u + oy)
             cubicTo(39f * u, 53f * u + oy, 46f * u, 58f * u + oy, 54f * u, 56f * u + oy); close()
@@ -135,17 +153,26 @@ fun Sprout(size: Dp, ring: Boolean = true, moon: Boolean = false) {
             moveTo(54f * u, 52f * u + oy); cubicTo(57f * u, 43f * u + oy, 64f * u, 39f * u + oy, 71f * u, 41f * u + oy)
             cubicTo(69f * u, 49f * u + oy, 62f * u, 54f * u + oy, 54f * u, 52f * u + oy); close()
         }
-        drawPath(l, C.Sage); drawPath(r, C.SageLight)
+        drawPath(l, Tk.P.ink); drawPath(r, Tk.P.gold)
     }
 }
 
+/**
+ * 大按钮：胶囊形。纸面上是 umber 底奶油字；sky = true 时是天空上的白胶囊黑字。
+ * 用户在「外观」里改过颜色 / 圆角 / 高度 / 字号就用用户的。
+ */
 @Composable
-fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, sky: Boolean = false, onClick: () -> Unit) {
+    val bg = if (sky && !Look.has("btn_bg")) Color.White else Look.btnBg()
+    val fg = if (sky && !Look.has("btn_fg")) Tk.CapsuleInk else Look.btnFg()
+    val shape = RoundedCornerShape(Look.btnRadius().dp)
     Button(
-        onClick, modifier.fillMaxWidth().height(Look.btnHeight().dp), enabled = enabled,
-        shape = RoundedCornerShape(Look.btnRadius().dp),
-        colors = ButtonDefaults.buttonColors(containerColor = Look.btnBg(), contentColor = Look.btnFg(), disabledContainerColor = C.Track)
-    ) { Text(Look.label("pb_${Tr.source(text)}", text), fontSize = Look.btnFont().sp, fontWeight = FontWeight.SemiBold) }
+        onClick, modifier.fillMaxWidth().height(Look.btnHeight().dp)
+            .then(if (sky && enabled) Modifier.shadow(Tk.E.capsule, shape, ambientColor = Tk.ShadowCapsule, spotColor = Tk.ShadowCapsule) else Modifier),
+        enabled = enabled,
+        shape = shape,
+        colors = ButtonDefaults.buttonColors(containerColor = bg, contentColor = fg, disabledContainerColor = C.Track, disabledContentColor = C.Soft)
+    ) { Text(Look.label("pb_${Tr.source(text)}", text), style = Tk.T.button, fontSize = Look.btnFont().sp) }
 }
 
 /**
@@ -179,8 +206,8 @@ fun AppInfo.matches(q: String): Boolean { val k = q.trim(); return k.isEmpty() |
 /** 所有选应用的界面共用的搜索框。 */
 @androidx.compose.runtime.Composable
 fun AppSearchBox(q: String, onChange: (String) -> Unit, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
-    androidx.compose.foundation.layout.Box(modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(C.Sand).padding(horizontal = 16.dp, vertical = 13.dp)) {
-        if (q.isEmpty()) androidx.compose.material3.Text(tr("搜索应用"), fontSize = 14.sp, color = C.Faint)
+    androidx.compose.foundation.layout.Box(modifier.fillMaxWidth().clip(Tk.R.Field).background(C.Card).border(Tk.E.hairline, C.Hair, Tk.R.Field).padding(horizontal = 16.dp, vertical = 13.dp)) {
+        if (q.isEmpty()) androidx.compose.material3.Text(tr("搜索应用"), fontSize = 14.sp, color = C.Placeholder)
         androidx.compose.foundation.text.BasicTextField(q, onChange, singleLine = true,
             textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, color = C.Ink), modifier = androidx.compose.ui.Modifier.fillMaxWidth())
     }

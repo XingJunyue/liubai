@@ -332,7 +332,7 @@ fun FocusScreen(onBack: () -> Unit = {}) {
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("‹", fontSize = 26.sp, color = C.Soft, modifier = Modifier.clip(CircleShape).clickable { onBack() }.padding(horizontal = 10.dp))
             Column(Modifier.weight(1f)) {
-                Text(tr("专注"), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = C.Ink)
+                Text(tr("专注"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
                 Text(
                     when {
                         scholar -> tr("无敌模式：只开放白名单")
@@ -343,7 +343,7 @@ fun FocusScreen(onBack: () -> Unit = {}) {
                 )
             }
             Text(tr("设置"), fontSize = 14.sp, color = C.Ink, fontWeight = FontWeight.Medium,
-                modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(C.Card).clickable { showSet = true }.padding(horizontal = 14.dp, vertical = 8.dp))
+                modifier = Modifier.clip(Tk.R.Field).background(C.Card).clickable { showSet = true }.padding(horizontal = 14.dp, vertical = 8.dp))
         }
 
         // 阶段选择：只在空闲时可切换，轻量的文字标签
@@ -352,7 +352,7 @@ fun FocusScreen(onBack: () -> Unit = {}) {
                 val on = ph == shown
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.clip(RoundedCornerShape(10.dp))
+                    modifier = Modifier.clip(Tk.R.Field)
                         .clickable(enabled = phase == Focus.IDLE) { Focus.choose(c, ph); tick++ }
                         .padding(horizontal = 6.dp, vertical = 4.dp)
                 ) {
@@ -422,8 +422,8 @@ fun FocusScreen(onBack: () -> Unit = {}) {
                 if (frac > 0f) drawCircle(accent, sw * 0.55f, Offset(cx, cy))
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(if (idle) mmss(dialMin * 60_000L) else mmss(left), fontSize = 60.sp, fontWeight = FontWeight.Light, color = C.Ink,
-                    fontFamily = FontFamily.SansSerif, letterSpacing = 1.sp)
+                Text(if (idle) mmss(dialMin * 60_000L) else mmss(left), fontSize = 64.sp, fontWeight = FontWeight.Normal, color = C.Ink,
+                    fontFamily = Tk.Serif, letterSpacing = (-1).sp)
                 Text(
                     when {
                         phase == Focus.IDLE -> tr("沿圆环拖动调时长")
@@ -449,7 +449,7 @@ fun FocusScreen(onBack: () -> Unit = {}) {
         Row(Modifier.padding(top = 30.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 tr("重置"), fontSize = 14.sp, color = if (phase != Focus.IDLE && !strict) C.Soft else C.Faint,
-                modifier = Modifier.width(72.dp).clip(RoundedCornerShape(12.dp))
+                modifier = Modifier.width(72.dp).clip(Tk.R.Field)
                     .clickable(enabled = phase != Focus.IDLE && !strict) { Focus.stop(c); tick++ }.padding(vertical = 12.dp),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
@@ -487,7 +487,7 @@ fun FocusScreen(onBack: () -> Unit = {}) {
             }
             Text(
                 tr("跳过"), fontSize = 14.sp, color = if (phase != Focus.IDLE && !strict) C.Soft else C.Faint,
-                modifier = Modifier.width(72.dp).clip(RoundedCornerShape(12.dp))
+                modifier = Modifier.width(72.dp).clip(Tk.R.Field)
                     .clickable(enabled = phase != Focus.IDLE && !strict) { Focus.skip(c); tick++ }.padding(vertical = 12.dp),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
@@ -504,17 +504,17 @@ fun FocusScreen(onBack: () -> Unit = {}) {
         // 无敌模式、白噪音、顺序：放在外面，一眼看到，点进去再改
         val nk = remember(showNoise, tick / 4) { Noise.kind(c) }
         val wl = remember(showWl, tick / 20) { Focus.whitelist(c) }
-        Column(Modifier.padding(top = 18.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(C.Card).padding(horizontal = 18.dp, vertical = 4.dp)) {
+        Column(Modifier.padding(top = 18.dp).fillMaxWidth().clip(Tk.R.Bubble).background(C.Card).padding(horizontal = 18.dp, vertical = 4.dp)) {
             Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(tr("无敌模式"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = C.Ink)
+                    Text(tr("无敌模式"), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
                     Text(if (strict) tr("这个番茄做完才能停") else tr("除了白名单都打不开"), fontSize = 12.sp, color = C.Faint)
                 }
                 androidx.compose.material3.Switch(scholar, { scholar = it; Focus.setScholar(c, it) }, enabled = !strict,
                     colors = androidx.compose.material3.SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = C.Clay,
                         uncheckedThumbColor = Color.White, uncheckedTrackColor = C.Track, uncheckedBorderColor = C.Track))
             }
-            if (scholar) Row(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(12.dp)).background(C.Sand)
+            if (scholar) Row(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(Tk.R.Field).background(C.Sand)
                 .clickable(enabled = !strict) { showWl = true }.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(tr("白名单"), fontSize = 14.sp, color = C.Ink, modifier = Modifier.weight(1f))
                 Text(if (wl.isEmpty()) tr("还没选") else tr("{0} 个应用", wl.size), fontSize = 13.sp, color = C.Soft)
@@ -522,14 +522,14 @@ fun FocusScreen(onBack: () -> Unit = {}) {
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(C.Track.copy(alpha = 0.7f)))
             Row(Modifier.fillMaxWidth().clickable { showNoise = true }.padding(vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("白噪音"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = C.Ink, modifier = Modifier.weight(1f))
+                Text(tr("白噪音"), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.weight(1f))
                 Text(Noise.label(nk), fontSize = 14.sp, color = if (nk == "off") C.Faint else accent, fontWeight = FontWeight.Medium)
                 Text("  ›", fontSize = 15.sp, color = C.Faint)
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(C.Track.copy(alpha = 0.7f)))
             Row(Modifier.fillMaxWidth().clickable { showSeq = true }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(tr("顺序"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = C.Ink)
+                    Text(tr("顺序"), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
                     Text(if (lps == 0) tr("循环不限") else tr("循环 {0} 遍", lps), fontSize = 12.sp, color = C.Faint)
                 }
                 MiniPuzzle(sq)
@@ -559,7 +559,7 @@ private fun SeqScreen(idle: Boolean, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("‹", fontSize = 26.sp, color = C.Soft, modifier = Modifier.clip(CircleShape).clickable { onBack() }.padding(horizontal = 10.dp))
-            Text(tr("顺序"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = C.Ink)
+            Text(tr("顺序"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
         }
         Spacer(Modifier.height(12.dp))
         SeqEditor(enabled = idle) {}
@@ -582,7 +582,7 @@ private fun FocusSettings(idle: Boolean, strict: Boolean, onWhitelist: () -> Uni
     @Composable
     fun group(t: String, content: @Composable ColumnScope.() -> Unit) {
         Text(t, fontSize = 13.sp, color = C.Faint, modifier = Modifier.padding(top = 22.dp, bottom = 8.dp, start = 4.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.Card).padding(horizontal = 18.dp, vertical = 6.dp), content = content)
+        Column(Modifier.fillMaxWidth().clip(Tk.R.Bubble).background(C.Card).padding(horizontal = 18.dp, vertical = 6.dp), content = content)
     }
     @Composable
     fun row(label: String, value: String, open: Boolean? = null, enabled: Boolean = true, onClick: () -> Unit) {
@@ -623,7 +623,7 @@ private fun FocusSettings(idle: Boolean, strict: Boolean, onWhitelist: () -> Uni
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                 textStyle = androidx.compose.ui.text.TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = C.Clay,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center),
-                modifier = Modifier.width(56.dp).clip(RoundedCornerShape(10.dp)).background(C.ClayPale).padding(vertical = 4.dp)
+                modifier = Modifier.width(56.dp).clip(Tk.R.Field).background(C.ClayPale).padding(vertical = 4.dp)
             )
             Text(tr("分钟"), fontSize = 13.sp, color = C.Soft, modifier = Modifier.padding(start = 4.dp))
             Text("+", fontSize = 20.sp, color = C.Clay, modifier = Modifier.clip(CircleShape).clickable { onChange(value + 1) }.padding(horizontal = 12.dp, vertical = 2.dp))
@@ -633,7 +633,7 @@ private fun FocusSettings(idle: Boolean, strict: Boolean, onWhitelist: () -> Uni
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("‹", fontSize = 26.sp, color = C.Soft, modifier = Modifier.clip(CircleShape).clickable { onBack() }.padding(horizontal = 10.dp))
-            Text(tr("专注设置"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = C.Ink)
+            Text(tr("专注设置"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
         }
 
         group(tr("时长")) {
@@ -679,7 +679,7 @@ fun FocusPill(onOpen: () -> Unit) {
     }
     val dot = if (phase == Focus.SHORT || phase == Focus.LONG) C.Sage else C.Clay
     Row(
-        Modifier.padding(top = 12.dp).clip(RoundedCornerShape(20.dp)).background(C.Card).clickable { onOpen() }
+        Modifier.padding(top = 12.dp).clip(Tk.R.Bubble).background(C.Card).clickable { onOpen() }
             .padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -702,11 +702,11 @@ fun WhitelistScreen(onBack: () -> Unit) {
     androidx.activity.compose.BackHandler { Focus.setWhitelist(c, sel.toSet()); onBack() }
     Column(Modifier.fillMaxSize().padding(horizontal = 22.dp)) {
         Text(tr("‹ 完成"), fontSize = 15.sp, color = C.Soft, modifier = Modifier.padding(top = 14.dp)
-            .clip(RoundedCornerShape(10.dp)).clickable { Focus.setWhitelist(c, sel.toSet()); onBack() }.padding(vertical = 4.dp))
-        Text(tr("白名单"), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = C.Ink, modifier = Modifier.padding(top = 10.dp))
+            .clip(Tk.R.Field).clickable { Focus.setWhitelist(c, sel.toSet()); onBack() }.padding(vertical = 4.dp))
+        Text(tr("白名单"), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 10.dp))
         Text(tr("无敌模式下只有这些能打开。电话、短信、输入法、系统设置和系统服务已默认放行。"), fontSize = 14.sp, color = C.Soft,
             lineHeight = 21.sp, modifier = Modifier.padding(top = 4.dp))
-        Box(Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.Sand).padding(horizontal = 16.dp, vertical = 13.dp)) {
+        Box(Modifier.padding(top = 12.dp).fillMaxWidth().clip(Tk.R.Field).background(C.Sand).padding(horizontal = 16.dp, vertical = 13.dp)) {
             if (q.isEmpty()) Text(tr("搜索应用"), fontSize = 14.sp, color = C.Faint)
             androidx.compose.foundation.text.BasicTextField(q, { q = it }, singleLine = true,
                 textStyle = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, color = C.Ink), modifier = Modifier.fillMaxWidth())
@@ -734,11 +734,11 @@ fun WhitelistScreen(onBack: () -> Unit) {
                         Text(a.label, fontSize = 16.sp, color = C.Ink, modifier = Modifier.weight(1f))
                         Box(
                             Modifier.size(24.dp).clip(CircleShape).then(
-                                if (on) Modifier.background(C.Sage)
-                                else Modifier.border(2.dp, Color(0xFFDCCFC2), CircleShape)
+                                if (on) Modifier.background(C.Clay)
+                                else Modifier.border(2.dp, C.Placeholder, CircleShape)
                             ),
                             contentAlignment = Alignment.Center
-                        ) { if (on) Text("✓", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                        ) { if (on) Text("✓", color = C.OnInk, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
                     }
                     androidx.compose.material3.HorizontalDivider(color = C.Track)
                 }
@@ -759,7 +759,7 @@ fun FocusButton(onOpen: () -> Unit) {
     val s = Look.scale("focus")
     val ink = Look.keyFg("focus")
     Row(
-        Modifier.clip(RoundedCornerShape((21 * s).dp)).background(Look.keyBg("focus")).clickable { onOpen() }
+        Modifier.clip(Tk.R.Pill).background(Look.keyBg("focus")).border(Tk.E.hairline, C.Hair, Tk.R.Pill).clickable { onOpen() }
             .padding(start = (10 * s).dp, end = (14 * s).dp).height((42 * s).dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -796,15 +796,15 @@ fun NoiseScreen(onBack: () -> Unit) {
     )
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
         Text(tr("‹ 完成"), fontSize = 15.sp, color = C.Soft, modifier = Modifier.padding(top = 14.dp)
-            .clip(RoundedCornerShape(10.dp)).clickable { leave() }.padding(vertical = 4.dp))
-        Text(tr("白噪音"), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = C.Ink, modifier = Modifier.padding(top = 10.dp))
+            .clip(Tk.R.Field).clickable { leave() }.padding(vertical = 4.dp))
+        Text(tr("白噪音"), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 10.dp))
         Text(tr("点一下试听，选好后专注时自动播放"), fontSize = 14.sp, color = C.Soft, modifier = Modifier.padding(top = 4.dp))
 
         @Composable
         fun cell(k: String, mod: Modifier) {
             val on = k == sel
             Box(
-                mod.height(60.dp).clip(RoundedCornerShape(18.dp))
+                mod.height(60.dp).clip(Tk.R.Bubble)
                     .background(if (on) C.Clay else C.Card)
                     .clickable {
                         sel = k; Noise.setKind(c, k)
@@ -813,7 +813,7 @@ fun NoiseScreen(onBack: () -> Unit) {
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Text(Noise.label(k), fontSize = 15.sp, color = if (on) Color.White else C.Ink,
+                Text(Noise.label(k), fontSize = 15.sp, color = if (on) C.OnInk else C.Ink,
                     fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
             }
         }
@@ -847,7 +847,7 @@ private fun FlowRowDots(sq: List<Int>, pos: Int, live: Boolean) {
             val work = ph == Focus.WORK
             val col = when {
                 done -> if (work) C.Clay else C.SageInk
-                cur -> if (work) C.ClayPale else Color(0xFFDDEBDF)
+                cur -> if (work) C.ClayPale else C.Sand
                 else -> C.Track
             }
             Box(
@@ -873,7 +873,7 @@ private fun SeqEditor(enabled: Boolean, onChange: () -> Unit) {
     PuzzleBoard(sq, enabled) { save(it) }
     Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
         Spacer(Modifier.weight(1f))
-        Text(tr("恢复默认"), fontSize = 13.sp, color = C.Soft, modifier = Modifier.clip(RoundedCornerShape(10.dp))
+        Text(tr("恢复默认"), fontSize = 13.sp, color = C.Soft, modifier = Modifier.clip(Tk.R.Field)
             .clickable(enabled = enabled) { save(Focus.DEFAULT_SEQ.map { it.digitToInt() }) }.padding(vertical = 6.dp, horizontal = 4.dp))
     }
     Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -893,7 +893,7 @@ private fun SeqEditor(enabled: Boolean, onChange: () -> Unit) {
 
 // ---------------- 拖动拼图：编排专注和休息的顺序 ----------------
 
-private fun pieceColor(ph: Int) = when (ph) { Focus.WORK -> C.Clay; Focus.SHORT -> Color(0xFF8DB59A); else -> Color(0xFF5E8A6B) }
+private fun pieceColor(ph: Int) = when (ph) { Focus.WORK -> C.Clay; Focus.SHORT -> Tk.P.skyTop; else -> Tk.P.skyDeep }
 
 /** 拼图块：上边一个凹口，下边一个凸起，一块块扣在一起。 */
 private class PuzzleShape(private val tab: Float) : androidx.compose.ui.graphics.Shape {
@@ -974,9 +974,9 @@ private fun PuzzleBoard(sq: List<Int>, enabled: Boolean, onSave: (List<Int>) -> 
         Row(Modifier.fillMaxWidth()) {
             // 左边：槽
             Box(
-                Modifier.weight(1f).height(trackH).clip(RoundedCornerShape(18.dp))
+                Modifier.weight(1f).height(trackH).clip(Tk.R.Bubble)
                     .background(if (target != null) C.ClayPale else C.Sand)
-                    .border(1.dp, if (target != null) C.Clay else C.Track, RoundedCornerShape(18.dp))
+                    .border(1.dp, if (target != null) C.Clay else C.Track, Tk.R.Bubble)
                     .onGloballyPositioned { val p = it.positionInRoot() - origin; track = androidx.compose.ui.geometry.Rect(p, Size(it.size.width.toFloat(), it.size.height.toFloat())) }
             ) {
                 if (rest.isEmpty() && target == null) Text(tr("把拼块拖进来"), fontSize = 13.sp, color = C.Faint, modifier = Modifier.align(Alignment.Center))
@@ -1005,7 +1005,7 @@ private fun PuzzleBoard(sq: List<Int>, enabled: Boolean, onSave: (List<Int>) -> 
                                 .pieceDrag("t$orig", ph, orig),
                             contentAlignment = Alignment.TopCenter
                         ) {
-                            Text("${slot + 1}. ${Focus.NAMES[ph]}", fontSize = 14.sp, color = Color.White, fontWeight = FontWeight.SemiBold,
+                            Text("${slot + 1}. ${Focus.NAMES[ph]}", fontSize = 14.sp, color = C.OnInk, fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.padding(top = 13.dp))
                         }
                     }
@@ -1019,7 +1019,7 @@ private fun PuzzleBoard(sq: List<Int>, enabled: Boolean, onSave: (List<Int>) -> 
                         Modifier.size(62.dp).clip(CircleShape).background(pieceColor(ph).copy(alpha = if (enabled) 1f else 0.4f))
                             .pieceDrag("p$ph", ph, -1),
                         contentAlignment = Alignment.Center
-                    ) { Text(Focus.NAMES[ph]!!, fontSize = 14.sp, color = Color.White, fontWeight = FontWeight.SemiBold) }
+                    ) { Text(Focus.NAMES[ph]!!, fontSize = 14.sp, color = C.OnInk, fontWeight = FontWeight.SemiBold) }
                 }
                 Text(tr("按住拖"), fontSize = 11.sp, color = C.Faint)
             }
@@ -1033,7 +1033,7 @@ private fun PuzzleBoard(sq: List<Int>, enabled: Boolean, onSave: (List<Int>) -> 
                     y = with(d) { (g.pos.y).toDp() } - h / 2
                 ).size(w, h).clip(PuzzleShape(with(d) { tab.toPx() })).background(pieceColor(g.ph).copy(alpha = 0.92f)),
                 contentAlignment = Alignment.TopCenter
-            ) { Text(Focus.NAMES[g.ph]!!, fontSize = 14.sp, color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 13.dp)) }
+            ) { Text(Focus.NAMES[g.ph]!!, fontSize = 14.sp, color = C.OnInk, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 13.dp)) }
         }
     }
 }

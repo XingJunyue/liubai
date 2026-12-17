@@ -45,22 +45,22 @@ fun IcsLinkSheet(onGo: (String) -> Unit, onClose: () -> Unit) {
     var help by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = C.Card) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp).navigationBarsPadding().verticalScroll(rememberScrollState())) {
-            Text(tr("日历订阅链接"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = C.Ink)
+            Text(tr("日历订阅链接"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
             Text(tr("学校的课表或学习平台（Canvas、Moodle 等）里复制「日历订阅 / iCal」链接，贴在这里。只读取，不会改你的日历。"),
                 fontSize = 13.sp, color = C.Soft, lineHeight = 19.sp, modifier = Modifier.padding(top = 4.dp))
-            Box(Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.Sand).padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Box(Modifier.padding(top = 14.dp).fillMaxWidth().clip(Tk.R.Field).background(C.Sand).padding(horizontal = 14.dp, vertical = 12.dp)) {
                 if (url.isEmpty()) Text("https://… / webcal://…", fontSize = 14.sp, color = C.Faint)
                 BasicTextField(url, { url = it.trim() }, singleLine = false, maxLines = 4, textStyle = TextStyle(fontSize = 13.sp, color = C.Ink), modifier = Modifier.fillMaxWidth())
             }
             Row(Modifier.padding(top = 6.dp)) {
                 Text(tr("粘贴"), fontSize = 13.sp, color = C.ClayDeep, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { clip.getText()?.text?.let { url = it.trim() } }.padding(vertical = 6.dp, horizontal = 2.dp))
+                    modifier = Modifier.clip(Tk.R.Field).clickable { clip.getText()?.text?.let { url = it.trim() } }.padding(vertical = 6.dp, horizontal = 2.dp))
                 Spacer(Modifier.width(18.dp))
                 Text(if (help) tr("收起") else tr("链接在哪找？"), fontSize = 13.sp, color = C.ClayDeep, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { help = !help }.padding(vertical = 6.dp, horizontal = 2.dp))
+                    modifier = Modifier.clip(Tk.R.Field).clickable { help = !help }.padding(vertical = 6.dp, horizontal = 2.dp))
             }
             Ics.sourceOf(url)?.let { Text(tr("认出来了：{0}", it), fontSize = 12.sp, color = C.SageInk, modifier = Modifier.padding(top = 2.dp)) }
-            if (help) Column(Modifier.padding(top = 6.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.Sand).padding(12.dp)) {
+            if (help) Column(Modifier.padding(top = 6.dp).fillMaxWidth().clip(Tk.R.Field).background(C.Sand).padding(12.dp)) {
                 for ((sys, path) in ICS_WHERE) {
                     Text(sys, fontSize = 13.sp, color = C.Ink, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
                     Text(path, fontSize = 12.sp, color = C.Soft, lineHeight = 17.sp)

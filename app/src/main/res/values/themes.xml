@@ -8,9 +8,11 @@
     <!-- 提示页：背景直接是提示页的渐变，不要开场动画（遮罩撤掉时下面已经是同样的画面） -->
     <style name="Theme.Liubai.Block" parent="Theme.Liubai">
         <item name="android:windowBackground">@drawable/block_bg</item>
-        <item name="android:statusBarColor">#F8E6D8</item>
+        <item name="android:statusBarColor">#3C7DBE</item>
+        <item name="android:navigationBarColor">#1F5A99</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowAnimationStyle">@null</item>
     </style>
-    <color name="cream">#FBF6EF</color>
-    <color name="clay">#E38B6D</color>
+    <color name="cream">#FBF8F0</color>
+    <color name="clay">#5E4330</color>
 </resources>

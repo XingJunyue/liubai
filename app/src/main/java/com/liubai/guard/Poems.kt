@@ -68,7 +68,7 @@ object Poems {
 @Composable
 fun GreetingArea(poems: Boolean) {
     if (!poems) {
-        Text(Stats.greeting(), fontSize = 27.sp, fontWeight = FontWeight.Bold, color = C.Ink, modifier = Modifier.padding(top = 4.dp))
+        Text(Stats.greeting(), fontSize = 31.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(top = 4.dp))
         Text(tr("今天也温柔地对待自己"), fontSize = 14.sp, color = C.Soft, modifier = Modifier.padding(top = 4.dp))
         return
     }

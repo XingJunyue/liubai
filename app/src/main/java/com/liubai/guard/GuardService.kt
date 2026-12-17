@@ -538,8 +538,8 @@ class GuardService : AccessibilityService() {
     private fun cover(toFocusPage: Boolean = false) {
         try {
             // 遮罩画成接下来那一页的样子（提示页的渐变 / 专注页的米色），页面出来后淡出，看起来就是直接到了提示页
-            val bg: android.graphics.drawable.Drawable = if (toFocusPage) android.graphics.drawable.ColorDrawable(0xFFFBF6EF.toInt())
-                else (getDrawable(R.drawable.block_bg) ?: android.graphics.drawable.ColorDrawable(0xFFF8E6D8.toInt()))
+            val bg: android.graphics.drawable.Drawable = if (toFocusPage) android.graphics.drawable.ColorDrawable(0xFFFBF8F0.toInt())
+                else (getDrawable(R.drawable.block_bg) ?: android.graphics.drawable.ColorDrawable(0xFF3C7DBE.toInt()))
             val old = coverView
             if (old != null) { old.animate().cancel(); old.alpha = 1f; old.background = bg }
             else {
@@ -623,8 +623,8 @@ class GuardService : AccessibilityService() {
                 if (old != null) wm.updateViewLayout(old, lp) else {
                     val tv = android.widget.TextView(this).apply {
                         text = tr("{0} 已到点，这一块先盖住了", try { Apps.info(this@GuardService, p).label } catch (x: Exception) { p })
-                        setTextColor(0xFF8A5A44.toInt()); textSize = 14f; gravity = android.view.Gravity.CENTER
-                        setBackgroundColor(0xFFF8E6D8.toInt()); setPadding(24, 24, 24, 24)
+                        setTextColor(0xFFFFFFFF.toInt()); textSize = 14f; gravity = android.view.Gravity.CENTER
+                        setBackgroundColor(0xFF1F5A99.toInt()); setPadding(24, 24, 24, 24)
                         setOnTouchListener { _, _ -> true }
                     }
                     wm.addView(tv, lp); floatViews[id] = tv

@@ -123,9 +123,9 @@ private fun JwPicker(onClose: () -> Unit, onPick0: (String, String) -> Unit) {
     Column(Modifier.fillMaxSize().background(C.Cream)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("‹", fontSize = 28.sp, color = C.Ink, modifier = Modifier.clip(CircleShape).clickable { onClose() }.padding(horizontal = 14.dp))
-            Text(tr("从教务导入"), fontSize = 19.sp, fontWeight = FontWeight.Bold, color = C.Ink)
+            Text(tr("从教务导入"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
         }
-        Box(Modifier.padding(horizontal = 18.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.Card).padding(horizontal = 16.dp, vertical = 13.dp)) {
+        Box(Modifier.padding(horizontal = 18.dp).fillMaxWidth().clip(Tk.R.Field).background(C.Card).padding(horizontal = 16.dp, vertical = 13.dp)) {
             if (q.isEmpty()) Text(tr("搜索学校或教务类型"), fontSize = 14.sp, color = C.Faint)
             BasicTextField(q, { q = it }, singleLine = true, textStyle = TextStyle(fontSize = 14.sp, color = C.Ink), modifier = Modifier.fillMaxWidth().focusRequester(focus))
         }
@@ -136,7 +136,7 @@ private fun JwPicker(onClose: () -> Unit, onPick0: (String, String) -> Unit) {
             if (t.isEmpty() && last != null) {
                 val kn = if (last.kind == "neu") tr("金智新教务 · jwxt.neu.edu.cn · 统一身份认证登录") else (Jw.KINDS.firstOrNull { it.id == last.kind }?.name?.let { tr(it) } ?: last.kind)
                 Text(tr("上次用的"), fontSize = 13.sp, color = C.Faint, modifier = Modifier.padding(top = 18.dp, bottom = 6.dp, start = 4.dp))
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.Card).clickable { onPick(last.name, last.kind, last.url) }.padding(horizontal = 16.dp, vertical = 12.dp),
+                Row(Modifier.fillMaxWidth().clip(Tk.R.Bubble).background(C.Card).clickable { onPick(last.name, last.kind, last.url) }.padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(last.name.ifEmpty { android.net.Uri.parse(last.url).host ?: last.url }.let { if (it == "东北大学") tr(it) else it }, fontSize = 15.sp, color = C.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -148,8 +148,8 @@ private fun JwPicker(onClose: () -> Unit, onPick0: (String, String) -> Unit) {
             // 东北大学（金智）只在搜到时出现，不默认放在最上面
             if (neuHit(t)) {
                 Text(tr("学校"), fontSize = 13.sp, color = C.Faint, modifier = Modifier.padding(top = 18.dp, bottom = 6.dp, start = 4.dp))
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.Card).padding(16.dp)) {
-                    Text(tr("东北大学"), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = C.Ink)
+                Column(Modifier.fillMaxWidth().clip(Tk.R.Bubble).background(C.Card).padding(16.dp)) {
+                    Text(tr("东北大学"), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
                     Text(tr("金智新教务 · jwxt.neu.edu.cn · 统一身份认证登录"), fontSize = 12.sp, color = C.Faint, modifier = Modifier.padding(top = 2.dp))
                     Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Pill(tr("校园网直连"), true, Modifier.weight(1f)) { onPick("东北大学", "neu", NEU) }
@@ -163,7 +163,7 @@ private fun JwPicker(onClose: () -> Unit, onPick0: (String, String) -> Unit) {
                 Text(tr("搜到的学校"), fontSize = 13.sp, color = C.Faint, modifier = Modifier.padding(top = 18.dp, bottom = 2.dp, start = 4.dp))
                 Text(tr("学校列表来自开源项目，网址和类型不一定准；进去后可以改网址、点上方类型名换解析方式。"), fontSize = 11.sp, color = C.Faint, lineHeight = 16.sp,
                     modifier = Modifier.padding(bottom = 6.dp, start = 4.dp))
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.Card)) {
+                Column(Modifier.fillMaxWidth().clip(Tk.R.Bubble).background(C.Card)) {
                     found.forEachIndexed { i, sc ->
                         if (i > 0) Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(1.dp).background(C.Track.copy(alpha = 0.7f)))
                         val kk = Schools.kindOf(sc)
@@ -189,7 +189,7 @@ private fun JwPicker(onClose: () -> Unit, onPick0: (String, String) -> Unit) {
                 Text(tr("通用教务类型"), fontSize = 13.sp, color = C.Faint, modifier = Modifier.padding(top = 18.dp, bottom = 2.dp, start = 4.dp))
                 Text(tr("学校不在上面？选你们教务系统的类型，再输入教务网址。登录页底部或网址里一般能看出是哪家。"), fontSize = 11.sp, color = C.Faint, lineHeight = 16.sp,
                     modifier = Modifier.padding(bottom = 6.dp, start = 4.dp))
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.Card)) {
+                Column(Modifier.fillMaxWidth().clip(Tk.R.Bubble).background(C.Card)) {
                     kinds.forEachIndexed { i, k ->
                         if (i > 0) Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(1.dp).background(C.Track.copy(alpha = 0.7f)))
                         Row(Modifier.fillMaxWidth().clickable { onPick("", k.id, prefs(c).getString("url_" + k.id, "") ?: "") }.padding(horizontal = 16.dp, vertical = 13.dp),
@@ -215,8 +215,8 @@ private fun JwPicker(onClose: () -> Unit, onPick0: (String, String) -> Unit) {
 
 @Composable
 private fun Pill(t: String, main: Boolean, m: Modifier, onClick: () -> Unit) {
-    Box(m.clip(RoundedCornerShape(12.dp)).background(if (main) C.Clay else C.Sand).clickable { onClick() }.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
-        Text(t, fontSize = 13.sp, color = if (main) Color.White else C.Ink, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    Box(m.clip(Tk.R.Field).background(if (main) C.Clay else C.Sand).clickable { onClick() }.padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+        Text(t, fontSize = 13.sp, color = if (main) C.OnInk else C.Ink, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
@@ -300,22 +300,22 @@ private fun JwWeb(kind: String, start: String, onBack: () -> Unit, onParsed: (Li
     Column(Modifier.fillMaxSize().background(C.Cream)) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 10.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("‹", fontSize = 28.sp, color = C.Ink, modifier = Modifier.clip(CircleShape).clickable { onBack() }.padding(horizontal = 14.dp))
-            Box(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(C.Card).padding(horizontal = 12.dp, vertical = 10.dp)) {
+            Box(Modifier.weight(1f).clip(Tk.R.Field).background(C.Card).padding(horizontal = 12.dp, vertical = 10.dp)) {
                 if (addr.isEmpty()) Text(tr("输入你们学校的教务网址"), fontSize = 13.sp, color = C.Faint, maxLines = 1)
                 BasicTextField(addr, { addr = it }, singleLine = true, textStyle = TextStyle(fontSize = 13.sp, color = C.Ink),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
                     keyboardActions = KeyboardActions(onGo = { go(addr) }), modifier = Modifier.fillMaxWidth())
             }
             Text(tr("前往"), fontSize = 13.sp, color = C.ClayDeep, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(start = 6.dp).clip(RoundedCornerShape(10.dp)).clickable { go(addr) }.padding(horizontal = 8.dp, vertical = 8.dp))
+                modifier = Modifier.padding(start = 6.dp).clip(Tk.R.Field).clickable { go(addr) }.padding(horizontal = 8.dp, vertical = 8.dp))
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(kname + if (kind == "neu") "" else " ▾", fontSize = 12.sp, color = C.Soft, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(enabled = kind != "neu") { pickKind = true }.padding(horizontal = 4.dp, vertical = 3.dp))
             if (kind == "neu") {
                 Spacer(Modifier.width(8.dp))
-                Text(if (vpn) tr("WebVPN 已开") else tr("切到 WebVPN（校外）"), fontSize = 11.sp, color = if (vpn) Color.White else C.Ink, maxLines = 1,
-                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(if (vpn) C.Sage else C.Sand).clickable { go(if (vpn) NEU else NEU_VPN) }.padding(horizontal = 8.dp, vertical = 3.dp))
+                Text(if (vpn) tr("WebVPN 已开") else tr("切到 WebVPN（校外）"), fontSize = 11.sp, color = if (vpn) C.OnInk else C.Ink, maxLines = 1,
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(if (vpn) C.Clay else C.Sand).clickable { go(if (vpn) NEU else NEU_VPN) }.padding(horizontal = 8.dp, vertical = 3.dp))
             }
             Spacer(Modifier.weight(1f))
             Text(if (desktop) tr("电脑版 ✓") else tr("电脑版"), fontSize = 12.sp, color = if (desktop) C.ClayDeep else C.Soft,
@@ -348,19 +348,19 @@ private fun JwWeb(kind: String, start: String, onBack: () -> Unit, onParsed: (Li
                 }
             }, onRelease = { it.stopLoading(); it.destroy() }, modifier = Modifier.fillMaxSize())
             if (start.isBlank() && progress == 0) Column(Modifier.fillMaxSize().background(C.Cream).padding(28.dp)) {
-                Text(tr("在上面输入教务系统的网址"), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = C.Ink)
+                Text(tr("在上面输入教务系统的网址"), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
                 Text(tr("比如 jwxt.xxx.edu.cn。登录后直接点下面的「导入课表」；读不到时再打开「我的课表」页面试试。"), fontSize = 13.sp, color = C.Soft, lineHeight = 20.sp, modifier = Modifier.padding(top = 6.dp))
             }
             // 底部：提示 + 导入按钮
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(14.dp).navigationBarsPadding()) {
                 err?.let { e ->
-                    Column(Modifier.fillMaxWidth().shadow(4.dp, RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp)).background(C.Card).padding(12.dp)) {
+                    Column(Modifier.fillMaxWidth().shadow(4.dp, Tk.R.Field).clip(Tk.R.Field).background(C.Card).padding(12.dp)) {
                         Text(e.msg, fontSize = 12.sp, color = C.ClayDeep, lineHeight = 17.sp)
                         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(tr("重试"), fontSize = 12.sp, color = Color.White, fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(C.Clay).clickable { grab(lastArg) }.padding(horizontal = 12.dp, vertical = 6.dp))
+                            Text(tr("重试"), fontSize = 12.sp, color = C.OnInk, fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.clip(Tk.R.Field).background(C.Clay).clickable { grab(lastArg) }.padding(horizontal = 12.dp, vertical = 6.dp))
                             Text(tr("复制诊断信息"), fontSize = 12.sp, color = C.Ink,
-                                modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(C.Sand).clickable {
+                                modifier = Modifier.clip(Tk.R.Field).background(C.Sand).clickable {
                                     val cm = c.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                     cm.setPrimaryClip(android.content.ClipData.newPlainText("liubai-jw", e.diag))
                                     android.widget.Toast.makeText(c, tr("已复制，可以发给开发者"), android.widget.Toast.LENGTH_SHORT).show()
@@ -371,13 +371,13 @@ private fun JwWeb(kind: String, start: String, onBack: () -> Unit, onParsed: (Li
                     }
                     Spacer(Modifier.height(8.dp))
                 }
-                Row(Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)).background(C.Card).padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                Row(Modifier.fillMaxWidth().shadow(8.dp, Tk.R.Bubble).clip(Tk.R.Bubble).background(C.Card).padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text(if (busy) (if (pending) tr("页面还在加载，加载完自动导入…") else tr("正在{0}…", tr(JwOutcome.stepLabel(stepNow)))) else if (kind in setOf("generic", "cf", "nr", "umooc")) tr("登录后打开课表页面，再点导入") else tr("登录后直接点导入，不用打开课表页面"), fontSize = 12.sp, color = C.Soft, lineHeight = 16.sp, modifier = Modifier.weight(1f),
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Box(Modifier.clip(RoundedCornerShape(16.dp)).background(if (busy) C.Track else C.Clay).clickable(enabled = !busy) { grab(null) }.padding(horizontal = 18.dp, vertical = 12.dp)) {
+                    Box(Modifier.clip(Tk.R.Field).background(if (busy) C.Track else C.Clay).clickable(enabled = !busy) { grab(null) }.padding(horizontal = 18.dp, vertical = 12.dp)) {
                         if (busy) CircularProgressIndicator(Modifier.size(18.dp), color = C.Clay, strokeWidth = 2.dp)
-                        else Text(tr("导入课表"), fontSize = 15.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                        else Text(tr("导入课表"), fontSize = 15.sp, color = C.OnInk, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -390,7 +390,7 @@ private fun JwWeb(kind: String, start: String, onBack: () -> Unit, onParsed: (Li
                 Text(tr("导入不出来时换一个试试，网页和登录状态不变"), fontSize = 12.sp, color = C.Faint, modifier = Modifier.padding(bottom = 8.dp))
                 for (k in Jw.KINDS) Text(tr(k.name) + if (k.exp) " · " + tr("实验性") else "", fontSize = 15.sp,
                     color = if (k.id == kind) C.ClayDeep else C.Ink, fontWeight = if (k.id == kind) FontWeight.SemiBold else FontWeight.Normal,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { pickKind = false; err = null; busy = false; tok++; onKind(k.id) }.padding(vertical = 11.dp, horizontal = 4.dp))
+                    modifier = Modifier.fillMaxWidth().clip(Tk.R.Field).clickable { pickKind = false; err = null; busy = false; tok++; onKind(k.id) }.padding(vertical = 11.dp, horizontal = 4.dp))
             }
         },
         confirmButton = {}, dismissButton = { TextButton({ pickKind = false }) { Text(tr("取消"), color = C.Soft) } })
@@ -400,7 +400,7 @@ private fun JwWeb(kind: String, start: String, onBack: () -> Unit, onParsed: (Li
             text = {
                 Column {
                     Text(tr("这学期你在好几个校区有课，选要导入的那个"), fontSize = 12.sp, color = C.Faint, modifier = Modifier.padding(bottom = 8.dp))
-                    for ((id, n) in cs) Text(n, fontSize = 15.sp, color = C.Ink, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                    for ((id, n) in cs) Text(n, fontSize = 15.sp, color = C.Ink, modifier = Modifier.fillMaxWidth().clip(Tk.R.Field)
                         .clickable { campuses = null; grab(id) }.padding(vertical = 12.dp, horizontal = 4.dp))
                 }
             },

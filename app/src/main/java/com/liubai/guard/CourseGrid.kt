@@ -290,9 +290,9 @@ fun TimetableScreen(onMenu: () -> Unit) {
                     repeat(3) { i -> Box(Modifier.width(if (i == 1) 11.dp else 17.dp).height(2.dp).clip(RoundedCornerShape(1.dp)).background(C.Ink)) }
                 }
             }
-            Column(Modifier.weight(1f).padding(start = 4.dp).clip(RoundedCornerShape(12.dp)).clickable { showTerm = true }.padding(horizontal = 6.dp, vertical = 2.dp)) {
+            Column(Modifier.weight(1f).padding(start = 4.dp).clip(Tk.R.Field).clickable { showTerm = true }.padding(horizontal = 6.dp, vertical = 2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (shownWeek == null) tr("课表") else tr("第 {0} 周", shownWeek), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = C.Ink, maxLines = 1)
+                    Text(if (shownWeek == null) tr("课表") else tr("第 {0} 周", shownWeek), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, maxLines = 1)
                     val tag = when {
                         shownWeek == null -> null
                         shownWeek == nowWeek -> tr("本周")
@@ -347,7 +347,7 @@ fun TimetableScreen(onMenu: () -> Unit) {
         }
         busy?.let { Row(Modifier.padding(horizontal = 18.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(14.dp), color = C.Clay, strokeWidth = 2.dp); Text("  $it", fontSize = 12.sp, color = C.Soft) } }
         msg?.let { m ->
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(12.dp)).background(C.ClayPale).padding(horizontal = 12.dp, vertical = 8.dp),
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(Tk.R.Field).background(C.ClayPale).padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Text(m, fontSize = 12.sp, color = C.ClayDeep, lineHeight = 17.sp, modifier = Modifier.weight(1f))
                 if (shot != null && review == null) Text(tr("自己填"), fontSize = 12.sp, color = C.Ink, fontWeight = FontWeight.SemiBold,
@@ -477,7 +477,7 @@ private fun WeekGrid(
             for (d in days) {
                 val day = monday + (d - 1)
                 val isToday = day == today
-                Column(Modifier.weight(1f).padding(horizontal = 2.dp).clip(RoundedCornerShape(10.dp)).background(if (isToday) C.ClayPale else Color.Transparent)
+                Column(Modifier.weight(1f).padding(horizontal = 2.dp).clip(Tk.R.Field).background(if (isToday) C.ClayPale else Color.Transparent)
                     .padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(dayLabel(d), fontSize = 12.sp, color = if (isToday) C.ClayDeep else C.Ink, fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
                     Text(md(day).let { "${it.first}/${it.second}" }, fontSize = 10.sp, color = if (isToday) C.ClayDeep else C.Faint, maxLines = 1)
@@ -500,7 +500,7 @@ private fun WeekGrid(
                 }) {
                     // 今天这一列淡淡地底色
                     val ti = days.indexOfFirst { monday + (it - 1) == today }
-                    if (ti >= 0) Box(Modifier.offset(x = leftW + colW * ti).width(colW).height(rowH * n).clip(RoundedCornerShape(10.dp)).background(C.ClayPale.copy(alpha = 0.45f)))
+                    if (ti >= 0) Box(Modifier.offset(x = leftW + colW * ti).width(colW).height(rowH * n).clip(Tk.R.Field).background(C.ClayPale.copy(alpha = 0.45f)))
                     // 左边节次和时间
                     for (i in 0 until n) {
                         if (i > 0) Box(Modifier.offset(x = leftW, y = rowH * i).width(colW * days.size).height(1.dp).background(C.Track.copy(alpha = 0.55f)))
@@ -533,9 +533,9 @@ private fun WeekGrid(
                     }
                 }
             }
-            if (courses.isEmpty()) Column(Modifier.align(Alignment.Center).padding(horizontal = 40.dp).clip(RoundedCornerShape(18.dp)).background(C.Card.copy(alpha = 0.92f)).padding(18.dp),
+            if (courses.isEmpty()) Column(Modifier.align(Alignment.Center).padding(horizontal = 40.dp).clip(Tk.R.Bubble).background(C.Card.copy(alpha = 0.92f)).padding(18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(tr("还没有课"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = C.Ink)
+                Text(tr("还没有课"), fontSize = 17.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
                 Text(tr("点右上角的导入，从教务网站、截图或文件导入；也可以直接点格子加课。"), fontSize = 13.sp, color = C.Soft, lineHeight = 19.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
             }
         }
@@ -616,7 +616,7 @@ private fun CourseBlock(k: Block, col: Pair<Color, Color>, m: Modifier, onClick:
 
 @Composable
 private fun CField(value: String, hint: String, max: Int = 30, big: Boolean = false, onChange: (String) -> Unit) {
-    Box(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.Sand).padding(horizontal = 14.dp, vertical = 12.dp)) {
+    Box(Modifier.padding(top = 10.dp).fillMaxWidth().clip(Tk.R.Field).background(C.Sand).padding(horizontal = 14.dp, vertical = 12.dp)) {
         if (value.isEmpty()) Text(hint, fontSize = if (big) 16.sp else 14.sp, color = C.Faint)
         BasicTextField(value, { onChange(it.take(max)) }, singleLine = true,
             textStyle = TextStyle(fontSize = if (big) 16.sp else 14.sp, color = C.Ink, fontWeight = if (big) FontWeight.SemiBold else FontWeight.Normal), modifier = Modifier.fillMaxWidth())
@@ -625,8 +625,8 @@ private fun CField(value: String, hint: String, max: Int = 30, big: Boolean = fa
 
 @Composable
 private fun WChip(t: String, on: Boolean, onClick: () -> Unit) {
-    Text(t, fontSize = 12.sp, color = if (on) Color.White else C.Ink, maxLines = 1,
-        modifier = Modifier.padding(top = 6.dp, end = 6.dp).clip(RoundedCornerShape(10.dp)).background(if (on) C.Clay else C.Sand).clickable { onClick() }
+    Text(t, fontSize = 12.sp, color = if (on) C.OnInk else C.Ink, maxLines = 1,
+        modifier = Modifier.padding(top = 6.dp, end = 6.dp).clip(Tk.R.Pill).background(if (on) C.Clay else C.Sand).clickable { onClick() }
             .padding(horizontal = 12.dp, vertical = 6.dp))
 }
 
@@ -651,10 +651,10 @@ fun CourseSheet(start: Slot, isNew: Boolean = start.name.isEmpty(), onSave: (Slo
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = C.Card) {
         Column(Modifier.padding(horizontal = 22.dp).padding(bottom = 20.dp).navigationBarsPadding().imePadding().verticalScroll(rememberScrollState())) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(if (isNew) tr("添加课程") else tr("编辑课程"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = C.Ink, modifier = Modifier.weight(1f))
+                Text(if (isNew) tr("添加课程") else tr("编辑课程"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.weight(1f))
                 val ok = s.name.isNotBlank() && s.days.isNotEmpty() && s.from != s.to
-                Text(tr("保存"), fontSize = 15.sp, color = if (ok) Color.White else C.Faint, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(if (ok) C.Clay else C.Sand).clickable(enabled = ok) {
+                Text(tr("保存"), fontSize = 15.sp, color = if (ok) C.OnInk else C.Faint, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clip(Tk.R.Pill).background(if (ok) C.Clay else C.Sand).clickable(enabled = ok) {
                         onSave(s.copy(name = s.name.trim(), room = s.room.trim(), teacher = s.teacher.trim()))
                     }.padding(horizontal = 18.dp, vertical = 8.dp))
             }
@@ -668,8 +668,8 @@ fun CourseSheet(start: Slot, isNew: Boolean = start.name.isEmpty(), onSave: (Slo
             Row(Modifier.padding(top = 8.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (x in 1..7) {
                     val on = x in s.days
-                    Box(Modifier.weight(1f).height(36.dp).clip(RoundedCornerShape(10.dp)).background(if (on) C.Clay else C.Sand).clickable { s = s.copy(days = setOf(x)) },
-                        contentAlignment = Alignment.Center) { Text(dayShort(x), fontSize = 13.sp, color = if (on) Color.White else C.Soft, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal) }
+                    Box(Modifier.weight(1f).height(36.dp).clip(Tk.R.Field).background(if (on) C.Clay else C.Sand).clickable { s = s.copy(days = setOf(x)) },
+                        contentAlignment = Alignment.Center) { Text(dayShort(x), fontSize = 13.sp, color = if (on) C.OnInk else C.Soft, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal) }
                 }
             }
 
@@ -701,7 +701,7 @@ fun CourseSheet(start: Slot, isNew: Boolean = start.name.isEmpty(), onSave: (Slo
                     val on = w in shown
                     Box(Modifier.padding(top = 6.dp, end = 6.dp).size(36.dp).clip(CircleShape).background(if (on) C.Clay else C.Sand)
                         .clickable { setW(if (on) shown - w else shown + w) }, contentAlignment = Alignment.Center) {
-                        Text("$w", fontSize = 12.sp, color = if (on) Color.White else C.Soft)
+                        Text("$w", fontSize = 12.sp, color = if (on) C.OnInk else C.Soft)
                     }
                 }
             }
@@ -724,7 +724,7 @@ fun CourseSheet(start: Slot, isNew: Boolean = start.name.isEmpty(), onSave: (Slo
             }
             Text(tr("加新的、调严马上生效；删除、调松明天 0:00 生效。"), fontSize = 11.sp, color = C.Faint, lineHeight = 16.sp, modifier = Modifier.padding(top = 14.dp))
             if (!isNew) Text(if (askDel) tr("再点一次确认删除") else tr("删除这节课"), fontSize = 14.sp, color = if (askDel) C.ClayDeep else C.Soft, textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.Sand.copy(alpha = 0.6f))
+                modifier = Modifier.padding(top = 10.dp).fillMaxWidth().clip(Tk.R.Field).background(C.Sand.copy(alpha = 0.6f))
                     .clickable { if (askDel) onDelete() else askDel = true }.padding(vertical = 12.dp))
         }
     }
@@ -775,8 +775,8 @@ fun TermSheet(openPicker: Boolean = false, onChange: () -> Unit, onClose: () -> 
     fun reload() { term = Scenes.termStart(c); week = Scenes.weekNow(c); onChange() }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = C.Card) {
         Column(Modifier.padding(horizontal = 22.dp).padding(bottom = 24.dp).navigationBarsPadding().verticalScroll(rememberScrollState())) {
-            Text(tr("学期与显示"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = C.Ink)
-            Row(Modifier.padding(top = 16.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(C.Sand).clickable { pick = true }.padding(horizontal = 14.dp, vertical = 14.dp),
+            Text(tr("学期与显示"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
+            Row(Modifier.padding(top = 16.dp).fillMaxWidth().clip(Tk.R.Field).background(C.Sand).clickable { pick = true }.padding(horizontal = 14.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(tr("开学日期"), fontSize = 14.sp, color = C.Ink, fontWeight = FontWeight.SemiBold)
@@ -790,7 +790,7 @@ fun TermSheet(openPicker: Boolean = false, onChange: () -> Unit, onClose: () -> 
                     Text(tr("快捷设置，会反推开学日期"), fontSize = 11.sp, color = C.Faint)
                 }
                 if (week == null) Text(tr("设置"), fontSize = 13.sp, color = C.ClayDeep, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { Scenes.setWeekNow(c, 1); reload() }.padding(6.dp))
+                    modifier = Modifier.clip(Tk.R.Field).clickable { Scenes.setWeekNow(c, 1); reload() }.padding(6.dp))
                 else Stepper(week!!, 1, 30) { Scenes.setWeekNow(c, it); reload() }
             }
             Row(Modifier.padding(top = 14.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -802,7 +802,7 @@ fun TermSheet(openPicker: Boolean = false, onChange: () -> Unit, onClose: () -> 
             Toggle(tr("课块上标出等级"), tr("重要、普通、水课各一种颜色"), lvA) { lvA = it; Scenes.setShowLevel(c, it); onChange() }
             Toggle(tr("小部件上标出等级"), tr("课表小部件里当前和下一节课的等级"), lvW) { lvW = it; Scenes.setWidgetLevel(c, it) }
             if (term >= 0) Text(tr("不分周次（每周都一样）"), fontSize = 13.sp, color = C.Soft,
-                modifier = Modifier.padding(top = 14.dp).clip(RoundedCornerShape(10.dp)).clickable { Scenes.setTermStart(c, -1); reload() }.padding(6.dp))
+                modifier = Modifier.padding(top = 14.dp).clip(Tk.R.Field).clickable { Scenes.setTermStart(c, -1); reload() }.padding(6.dp))
         }
     }
     if (pick) TermDateDialog(tr("开学日期"), tr("选第 1 周里的任意一天，按那周的周一算"),
@@ -815,7 +815,7 @@ fun TermSheet(openPicker: Boolean = false, onChange: () -> Unit, onClose: () -> 
 fun SecTimesSheet(onChange: () -> Unit, onClose: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = C.Cream) {
         Column(Modifier.padding(horizontal = 18.dp).padding(bottom = 20.dp).navigationBarsPadding().verticalScroll(rememberScrollState())) {
-            Text(tr("每节课时间"), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = C.Ink, modifier = Modifier.padding(start = 4.dp, bottom = 10.dp))
+            Text(tr("每节课时间"), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink, modifier = Modifier.padding(start = 4.dp, bottom = 10.dp))
             SecTimesCard(onChange)
         }
     }
@@ -838,7 +838,7 @@ fun SecTimesCard(onChange: () -> Unit) {
         }
         secs.forEachIndexed { i, m ->
             val e = ends.getOrElse(i) { m + len }
-            Row(Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(10.dp)).clickable { open = if (open == i) -1 else i }.padding(vertical = 6.dp),
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp).clip(Tk.R.Field).clickable { open = if (open == i) -1 else i }.padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Text(tr("第 {0} 节", i + 1), fontSize = 13.sp, color = C.Soft, modifier = Modifier.weight(1f))
                 Text("${Rules.clock(m)} – ${Rules.clock(e)}", fontSize = 15.sp, color = C.Ink, fontWeight = FontWeight.SemiBold)
@@ -875,11 +875,11 @@ fun ImportPreview(found: List<JwCourse>, onSave: (Boolean) -> Unit, onClose: () 
     val had = remember { Scenes.desired(c).count { it.kind == "course" } }
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = C.Card) {
         Column(Modifier.padding(horizontal = 22.dp).padding(bottom = 20.dp).navigationBarsPadding()) {
-            Text(tr("识别到 {0} 节课", found.size), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = C.Ink)
+            Text(tr("识别到 {0} 节课", found.size), fontSize = 21.sp, fontWeight = FontWeight.Medium, fontFamily = Tk.Serif, color = C.Ink)
             Text(tr("{0} 门课程。核对一下，导入后还能在课表里点开修改。", found.map { it.name }.distinct().size), fontSize = 12.sp, color = C.Faint, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
             Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState())) {
                 for (k in found.sortedWith(compareBy({ it.day }, { it.start }))) {
-                    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(12.dp)).background(C.Sand.copy(alpha = 0.55f)).padding(horizontal = 10.dp, vertical = 8.dp),
+                    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(Tk.R.Field).background(C.Sand.copy(alpha = 0.55f)).padding(horizontal = 10.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.width(52.dp)) {
                             Text(dayLabel(k.day), fontSize = 12.sp, color = C.Ink, fontWeight = FontWeight.SemiBold)

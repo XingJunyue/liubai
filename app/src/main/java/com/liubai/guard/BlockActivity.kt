@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -65,32 +66,33 @@ class BlockActivity : ComponentActivity() {
             else -> tr("今天的{0}时间用完啦", name) to tr("明天 0:00 再见 · 还有 {0}", Stats.untilMidnight())
         }
         val tips = listOf(
-            Color(0xFFFBE3D7) to tr("去倒杯温水"),
-            Color(0xFFEAF2EC) to tr("站起来伸个懒腰"),
-            Color(0xFFEFE7F6) to tr("看看窗外，让眼睛歇一会儿"),
-            Color(0xFFFFF1D6) to tr("给想念的人发条消息"),
-            Color(0xFFE6EEF6) to tr("早点睡，明天的你会感谢现在的你")
+            Tk.P.gold to tr("去倒杯温水"),
+            Tk.P.gold to tr("站起来伸个懒腰"),
+            Tk.P.gold to tr("看看窗外，让眼睛歇一会儿"),
+            Tk.P.gold to tr("给想念的人发条消息"),
+            Tk.P.gold to tr("早点睡，明天的你会感谢现在的你")
         ).shuffled().take(3)
         setContent {
             LiubaiTheme {
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color(0xFFF8E6D8), 0.55f to C.Cream))) {
+                Box(Modifier.fillMaxSize()) {
+                    SkyPaint(Modifier.fillMaxSize())
                     Column(
                         Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 22.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Spacer(Modifier.height(56.dp))
-                        Sprout(150.dp, ring = false, moon = true)
-                        Spacer(Modifier.height(18.dp))
-                        Text(title, fontSize = 25.sp, fontWeight = FontWeight.Bold, color = C.Ink, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(48.dp))
+                        SlabTile(128.dp) { Sprout(112.dp, ring = false, moon = true) }
+                        Spacer(Modifier.height(26.dp))
+                        Text(title, fontSize = 31.sp, fontWeight = FontWeight.Normal, fontFamily = Tk.Serif, color = Tk.OnSky, textAlign = TextAlign.Center, lineHeight = 38.sp, style = Tk.SkyText)
                         Spacer(Modifier.height(10.dp))
-                        Text(sub, fontSize = 15.sp, color = C.Soft, textAlign = TextAlign.Center)
+                        Text(sub, fontSize = 16.5.sp, fontFamily = Tk.Serif, color = Tk.OnSkySoft, textAlign = TextAlign.Center, lineHeight = 24.sp, style = Tk.SkyText)
                         Spacer(Modifier.height(26.dp))
                         for ((col, t) in tips) {
-                            SoftCard(Modifier.fillMaxWidth().padding(bottom = 10.dp), pad = 14.dp) {
+                            SoftCard(Modifier.fillMaxWidth().padding(bottom = 10.dp), pad = 16.dp) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(Modifier.size(30.dp).clip(RoundedCornerShape(10.dp)).background(col))
-                                    Spacer(Modifier.width(12.dp))
-                                    Text(t, fontSize = 15.sp, color = C.Ink)
+                                    Box(Modifier.size(8.dp).clip(CircleShape).background(col))
+                                    Spacer(Modifier.width(14.dp))
+                                    Text(t, fontSize = 16.5.sp, fontFamily = Tk.Serif, color = C.Ink)
                                 }
                             }
                         }
@@ -108,11 +110,11 @@ class BlockActivity : ComponentActivity() {
                         }
                         if (canSos) Text(
                             when { sos > 0 -> tr("{0} 秒后放行 5 分钟…", sos); left > 0 -> tr("有急事？紧急用 5 分钟 · 本周剩 {0} 次", left); else -> tr("本周的紧急次数用完了") },
-                            fontSize = 13.sp, color = C.Faint, textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(bottom = 10.dp).clip(RoundedCornerShape(12.dp))
+                            fontSize = 13.5.sp, color = Tk.OnSkySoft, textAlign = TextAlign.Center, style = Tk.SkyText,
+                            modifier = Modifier.padding(bottom = 10.dp).clip(Tk.R.Field)
                                 .clickable(enabled = left > 0 && sos < 0) { sos = 20 }.padding(horizontal = 14.dp, vertical = 8.dp)
                         )
-                        PrimaryButton(if (why == "focus" || why == "scholar" || (why == "class" && Focus.phase(this@BlockActivity) == Focus.WORK)) tr("回到专注") else tr("回到桌面"), Modifier.padding(bottom = 24.dp)) { home() }
+                        PrimaryButton(if (why == "focus" || why == "scholar" || (why == "class" && Focus.phase(this@BlockActivity) == Focus.WORK)) tr("回到专注") else tr("回到桌面"), Modifier.padding(start = 8.dp, end = 8.dp, bottom = 24.dp), sky = true) { home() }
                     }
                 }
             }

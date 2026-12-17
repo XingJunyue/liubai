@@ -1,5 +1,6 @@
 package com.liubai.guard
 
+import androidx.compose.ui.graphics.toArgb
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -36,8 +37,8 @@ object Widgets {
         val sw = 28f
         val r = RectF(sw / 2, sw / 2, s - sw / 2, s - sw / 2)
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = sw; strokeCap = Paint.Cap.ROUND }
-        p.color = 0xFFF3DCCB.toInt(); cv.drawArc(r, 0f, 360f, false, p)
-        if (frac > 0f) { p.color = 0xFFE38B6D.toInt(); cv.drawArc(r, -90f, 360f * frac.coerceIn(0f, 1f), false, p) }
+        p.color = Tk.P.well.toArgb(); cv.drawArc(r, 0f, 360f, false, p)
+        if (frac > 0f) { p.color = Tk.P.ink.toArgb(); cv.drawArc(r, -90f, 360f * frac.coerceIn(0f, 1f), false, p) }
         return b
     }
 
@@ -68,10 +69,10 @@ object Widgets {
                 p.strokeWidth = sw
                 continue
             }
-            p.color = 0xFFEDE6DC.toInt(); cv.drawArc(arc, 0f, 360f, false, p)
+            p.color = Tk.P.well.toArgb(); cv.drawArc(arc, 0f, 360f, false, p)
             val f = row.frac.coerceIn(0f, 1f)
             if (f > 0f) {
-                p.color = if (row.done) 0xFFE38B6D.toInt() else 0xFF7FAE8C.toInt()
+                p.color = if (row.done) Tk.P.gold.toArgb() else Tk.P.ink.toArgb()
                 cv.drawArc(arc, -90f, 360f * f, false, p)
             }
             try {
