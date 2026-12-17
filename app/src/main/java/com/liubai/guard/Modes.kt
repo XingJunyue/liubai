@@ -181,7 +181,7 @@ fun GroupsScreen() {
                 Box(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                     Sticker(Modifier.fillMaxWidth().padding(end = 24.dp), tilt = -1.4f, shape = Tk.R.Note, pad = 18.dp) {
                         CapsLabel(tr("还没有分组"))
-                        Text(tr("把同一类应用放一起，换着刷也逃不掉。"), style = Tk.T.hand, color = C.Ink, modifier = Modifier.padding(top = 8.dp))
+                        Text(tr("把同一类应用放一起，换着刷也逃不掉。"), style = Tk.T.hand.copy(fontSize = 16.sp, lineHeight = 22.sp), color = C.Ink, modifier = Modifier.padding(top = 8.dp))
                         Squiggle(76.dp, Modifier.padding(top = 6.dp))
                     }
                     PenDoodle(Doodle.PENCIL, 64.dp, Modifier.align(Alignment.TopEnd).offset(y = (-14).dp), garnish = false)

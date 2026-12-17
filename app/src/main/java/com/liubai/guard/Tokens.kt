@@ -256,7 +256,9 @@ fun Squiggle(width: Dp, modifier: Modifier = Modifier, color: Color = Tk.P.ink, 
 @Composable
 fun TextTab(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Column(modifier.clip(Tk.R.Field).clickable { onClick() }.padding(horizontal = 4.dp, vertical = 6.dp), horizontalAlignment = Alignment.Start) {
-        Text(label, style = if (selected) Tk.T.tab else Tk.T.tab.copy(fontWeight = FontWeight.Normal, fontStyle = Tk.AsideStyle),
+        // 中日韩字不做假斜体（比如语言名「简体中文」出现在外语界面里）
+        val cjkText = label.any { it.code in 0x3000..0x9FFF || it.code in 0xAC00..0xD7AF }
+        Text(label, style = if (selected) Tk.T.tab else Tk.T.tab.copy(fontWeight = FontWeight.Normal, fontStyle = if (cjkText) FontStyle.Normal else Tk.AsideStyle),
             color = if (selected) Tk.P.ink else Tk.P.secondary, maxLines = 1)
         Spacer(Modifier.height(4.dp))
         if (selected) Squiggle(28.dp) else Spacer(Modifier.height(6.dp))
